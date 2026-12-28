@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- General web browser permits user-initiated HTTP sites; system trust anchors only (no user CAs in release). -->
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+    <!-- Enforce HTTPS strictly for known search providers -->
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">google.com</domain>
+        <domain includeSubdomains="true">duckduckgo.com</domain>
+        <domain includeSubdomains="true">search.brave.com</domain>
+        <domain includeSubdomains="true">bing.com</domain>
+        <domain includeSubdomains="true">startpage.com</domain>
+        <domain includeSubdomains="true">qwant.com</domain>
+        <domain includeSubdomains="true">ilya-ps.pages.dev</domain>
+    </domain-config>
+</network-security-config>

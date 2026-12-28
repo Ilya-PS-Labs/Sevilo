@@ -1,0 +1,3386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark" data-style="liquid_glass">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>NexoWeb — Liquid Glass Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700&family=Changa:wght@400;600;700&family=Cinzel:wght@500;700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Lora:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;600;700&family=Orbitron:wght@500;700&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Readex+Pro:wght@400;600;700&family=Reem+Kufi:wght@500;700&family=Scheherazade+New:wght@400;700&family=Space+Grotesk:wght@400;600;700&family=Syne:wght@500;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+<style>
+  :root {
+    --font-ui: "Cairo", "Inter", system-ui, -apple-system, sans-serif;
+    --bg: #070709;
+    --bg-elev: #0f0f13;
+    --surface: #121217;
+    --raised: #1a1a21;
+    --line: rgba(255,255,255,0.10);
+    --line-strong: rgba(255,255,255,0.20);
+    --text: #fafafa;
+    --dim: #a1a1aa;
+    --accent: #e11d48;
+    --accent-soft: rgba(225, 29, 72, 0.16);
+    --accent-ring: rgba(225, 29, 72, 0.34);
+    --glass-panel: rgba(18, 18, 24, 0.62);
+    --glass-card: rgba(28, 28, 36, 0.48);
+    --glass-edge: rgba(255, 255, 255, 0.16);
+    --glass-sheen: linear-gradient(165deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.03) 34%, rgba(255,255,255,0) 100%);
+    --shadow-lg: 0 24px 64px rgba(0,0,0,0.48);
+    --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    --bounce: cubic-bezier(0.16, 1, 0.3, 1);
+    --bg-dim: 0.45;
+  }
+  html[data-theme="light"] {
+    --bg: #f4f5f8;
+    --bg-elev: #ffffff;
+    --surface: #ffffff;
+    --raised: #eceef2;
+    --line: rgba(15, 23, 42, 0.10);
+    --line-strong: rgba(15, 23, 42, 0.22);
+    --text: #09090b;
+    --dim: #52525b;
+    --accent: #c8102e;
+    --accent-soft: rgba(200, 16, 46, 0.10);
+    --accent-ring: rgba(200, 16, 46, 0.22);
+    --glass-panel: rgba(255, 255, 255, 0.68);
+    --glass-card: rgba(255, 255, 255, 0.56);
+    --glass-edge: rgba(15, 23, 42, 0.12);
+    --glass-sheen: linear-gradient(165deg, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.28) 45%, rgba(255,255,255,0.05) 100%);
+    --shadow-lg: 0 22px 54px rgba(15, 23, 42, 0.14);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: var(--text);
+    font-family: var(--font-ui);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Desktop studio frame */
+  .stage {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--bg);
+    position: relative;
+  }
+  @media (min-width: 680px) {
+    .stage {
+      padding: 18px;
+      background:
+        radial-gradient(circle at 18% 18%, var(--accent-soft), transparent 44%),
+        radial-gradient(circle at 82% 84%, rgba(255,255,255,0.04), transparent 40%),
+        var(--bg);
+    }
+    .device {
+      width: 412px; height: min(860px, 100%);
+      border-radius: 38px;
+      border: 1px solid var(--line-strong);
+      box-shadow: var(--shadow-lg), 0 0 0 7px rgba(128,128,140,0.07);
+    }
+  }
+  .device {
+    width: 100%; height: 100%;
+    position: relative; display: flex; flex-direction: column;
+    overflow: hidden; background: var(--bg);
+    transform: translateZ(0);
+  }
+
+  /* Custom Image / Video Background Layer */
+  .bg-media-layer {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+    background: var(--bg);
+  }
+  #bgMediaHost { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; }
+  .bg-media-layer img, .bg-media-layer video {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover;
+    transform-origin: center center;
+    will-change: transform;
+  }
+  .bg-media-layer.fit-portrait img, .bg-media-layer.fit-portrait video {
+    object-fit: cover; object-position: center top;
+  }
+  .bg-media-layer.fit-landscape img, .bg-media-layer.fit-landscape video {
+    object-fit: cover; object-position: center center;
+  }
+  .bg-media-scrim {
+    position: absolute; inset: 0;
+    background: var(--bg);
+    opacity: var(--bg-dim);
+    transition: opacity 0.2s ease;
+  }
+
+  /* Ambient subtle glass depth orbs behind UI */
+  .ambient-orb {
+    position: absolute; width: 280px; height: 280px; border-radius: 50%;
+    filter: blur(72px); opacity: 0.22; pointer-events: none; z-index: 1;
+    will-change: transform;
+  }
+  .orb-a { top: -80px; inset-inline-end: -70px; background: var(--accent); }
+  .orb-b { bottom: -90px; inset-inline-start: -70px; background: var(--text); opacity: 0.08; }
+
+  /* Liquid Glass vs Classic Surfaces */
+  html[data-style="liquid_glass"] .g-panel {
+    background: var(--glass-panel);
+    background-image: var(--glass-sheen);
+    backdrop-filter: blur(14px) saturate(135%);
+    -webkit-backdrop-filter: blur(14px) saturate(135%);
+    border-color: var(--glass-edge);
+  }
+  html[data-style="liquid_glass"] .g-card {
+    background: var(--glass-card);
+    background-image: var(--glass-sheen);
+    border-color: var(--glass-edge);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 0 6px 18px rgba(0,0,0,0.10);
+    contain: layout style;
+  }
+  html[data-style="classic"] .g-panel { background: var(--surface); }
+  html[data-style="classic"] .g-card { background: var(--raised); }
+
+  /* Splash Screen */
+  .splash {
+    position: absolute; inset: 0; z-index: 120;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    transition: opacity 0.44s var(--spring), transform 0.44s var(--spring);
+    cursor: pointer;
+  }
+  .splash.hidden { opacity: 0; pointer-events: none; transform: scale(1.03); }
+  .splash iframe { flex: 1; width: 100%; border: 0; background: transparent; pointer-events: none; }
+  .splash-foot {
+    padding: 0 16px 20px; text-align: center;
+    font-size: 11px; line-height: 1.5; color: var(--dim); direction: ltr;
+  }
+
+  /* Top Address Bar — Automatically HIDDEN on Home Page! */
+  .topbar-wrap {
+    position: relative; z-index: 25; flex-shrink: 0;
+    overflow: hidden;
+    max-height: 68px; opacity: 1;
+    transform: translateY(0);
+    transition: max-height 0.28s var(--spring), opacity 0.22s ease, transform 0.28s var(--spring);
+    will-change: transform, opacity;
+  }
+  .topbar-wrap.hidden-on-home {
+    max-height: 0; opacity: 0; transform: translateY(-100%); pointer-events: none;
+  }
+  .topbar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+  }
+  .addr-pill {
+    flex: 1; height: 42px; min-width: 0;
+    display: flex; align-items: center; gap: 9px;
+    padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--line); cursor: text;
+    transition: border-color 0.18s ease, transform 0.15s ease;
+  }
+  .addr-pill:active { transform: scale(0.985); }
+  .addr-text {
+    flex: 1; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    direction: ltr; text-align: start;
+  }
+  .progress-rail {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none;
+  }
+  .progress-bar {
+    height: 100%; width: 0%; opacity: 0;
+    background: linear-gradient(90deg, transparent, var(--accent), #fff);
+    transition: width 0.26s var(--spring), opacity 0.2s ease;
+  }
+
+  .icon-btn {
+    width: 38px; height: 38px; flex-shrink: 0;
+    border-radius: 12px; border: 1px solid transparent;
+    background: transparent; color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+    transition: background 0.16s ease, transform 0.14s var(--bounce);
+  }
+  .icon-btn:hover { background: var(--raised); }
+  .icon-btn:active { transform: scale(0.88); }
+
+  /* Viewport */
+  .viewport {
+    position: relative; z-index: 10; flex: 1;
+    overflow-y: auto; overflow-x: hidden;
+    display: flex; flex-direction: column;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tint-overlay {
+    position: absolute; inset: 0; z-index: 35; pointer-events: none;
+    background: rgba(255, 160, 70, 0.16); mix-blend-mode: multiply;
+    opacity: 0; transition: opacity 0.25s ease;
+  }
+  .tint-overlay.on { opacity: 1; }
+
+  /* Home View */
+  .home {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 20px 22px 34px; position: relative;
+    animation: fadeUp 0.34s var(--spring);
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px) scale(0.99); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .home-top-mini {
+    position: absolute; top: 14px; left: 16px; right: 16px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 7px;
+    height: 32px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--line); font-size: 11.5px; font-weight: 600;
+    color: var(--dim);
+  }
+  .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+  .home-logo {
+    width: min(306px, 86%); aspect-ratio: 1220 / 440;
+    margin-bottom: 18px;
+  }
+  .home-logo iframe { width: 100%; height: 100%; border: 0; background: transparent; pointer-events: none; }
+  .home-search {
+    width: 100%; max-width: 356px; height: 52px;
+    padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    border-radius: 999px; border: 1px solid var(--line);
+    color: var(--dim); font-size: 14px; cursor: pointer;
+    transition: transform 0.16s var(--bounce), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .home-search.rect { border-radius: 14px; }
+  .home-search:active { transform: scale(0.975); }
+  .home-search:hover { border-color: var(--accent); color: var(--text); box-shadow: 0 0 0 4px var(--accent-soft); }
+
+  .home-search-box {
+    width: 100%; max-width: 356px; position: relative;
+  }
+  .home-search-input-row {
+    width: 100%; height: 52px; padding: 0 8px 0 14px;
+    display: flex; align-items: center; gap: 8px;
+    border-radius: 999px; border: 1px solid var(--line);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .home-search-input-row.rect { border-radius: 14px; }
+  .home-search-input-row:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .home-search-input-row input {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--text);
+    font-family: inherit; font-size: 14px; outline: none;
+  }
+  .home-search-input-row input::placeholder { color: var(--dim); }
+  .big-x-btn {
+    width: 40px; height: 40px; border-radius: 999px; border: 0;
+    background: transparent; color: var(--dim); font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; flex-shrink: 0;
+    transition: background 0.14s ease, color 0.14s ease, transform 0.12s ease;
+  }
+  .big-x-btn:hover, .big-x-btn:active { background: var(--accent-soft); color: var(--accent); transform: scale(0.92); }
+  .inline-sugs {
+    position: absolute; top: 58px; left: 0; right: 0; z-index: 28;
+    border: 1px solid var(--line); border-radius: 16px; padding: 6px;
+    display: none; flex-direction: column; gap: 2px;
+    box-shadow: 0 14px 34px rgba(0,0,0,0.28);
+  }
+  .inline-sugs.show { display: flex; }
+
+  .engine-pill {
+    font-size: 10.5px; font-weight: 700; padding: 4px 9px;
+    border-radius: 999px; border: 1px solid var(--line); color: var(--dim);
+  }
+  .fav-grid {
+    width: 100%; max-width: 356px; margin-top: 28px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  }
+  .fav-btn {
+    background: transparent; border: 0; color: var(--text);
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; padding: 2px 0;
+    transition: transform 0.16s var(--bounce);
+  }
+  .fav-btn:active { transform: scale(0.90); }
+  .fav-tile {
+    width: 56px; height: 56px; border-radius: 18px;
+    border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700;
+    transition: border-color 0.18s ease, color 0.18s ease;
+  }
+  .fav-btn:hover .fav-tile { border-color: var(--accent); color: var(--accent); }
+  .fav-btn small { font-size: 11px; color: var(--dim); max-width: 72px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Webpage View */
+  .webpage {
+    padding: 16px 16px 90px; display: flex; flex-direction: column; gap: 14px;
+    animation: fadeUp 0.28s var(--spring);
+  }
+  .wp-card {
+    border: 1px solid var(--line); border-radius: 18px; padding: 18px;
+    line-height: 1.75; font-size: 14px;
+  }
+  .wp-card h1 { margin: 8px 0 6px; font-size: 20px; line-height: 1.35; }
+  .wp-kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); text-transform: uppercase; }
+  .reader-mode .wp-card {
+    background: transparent !important; border-color: transparent !important; box-shadow: none !important;
+    font-family: "Amiri", "Lora", Georgia, serif; font-size: 17px; line-height: 1.95;
+  }
+
+  /* Active Tool HUDs */
+  .hud-stack {
+    position: sticky; top: 8px; z-index: 30;
+    padding: 0 12px; display: flex; flex-direction: column; gap: 6px; pointer-events: none;
+  }
+  .tool-hud {
+    pointer-events: auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; border-radius: 14px; border: 1px solid var(--line);
+    font-size: 12px; font-weight: 600;
+    animation: fadeUp 0.22s var(--spring);
+  }
+  .hud-btn {
+    height: 26px; padding: 0 9px; border-radius: 8px;
+    border: 1px solid var(--line); background: transparent; color: var(--text);
+    font-size: 11px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .hud-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; margin-inline-end: 6px; }
+  .eq i { width: 2.5px; background: var(--accent); border-radius: 2px; animation: eq 0.85s infinite ease-in-out; }
+  .eq i:nth-child(2) { animation-delay: 0.2s; }
+  .eq i:nth-child(3) { animation-delay: 0.35s; }
+  @keyframes eq { 0%,100% { height: 4px; } 50% { height: 12px; } }
+
+  /* Floating Bottom Nav Bar (Via Style) */
+  .bottom-dock-wrap {
+    position: relative; z-index: 25; flex-shrink: 0;
+    padding: 6px 12px max(10px, env(safe-area-inset-bottom, 10px));
+  }
+  .bottom-bar {
+    height: 58px; border-radius: 22px;
+    border: 1px solid var(--line);
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.22);
+  }
+  .nav-btn {
+    height: 100%; border: 0; background: transparent; color: var(--text);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; position: relative;
+    transition: transform 0.14s var(--bounce), color 0.16s ease;
+  }
+  .nav-btn:active { transform: scale(0.84); }
+  .nav-btn.disabled { opacity: 0.30; pointer-events: none; }
+  .nav-btn.active { color: var(--accent); }
+  .nav-btn.active::after {
+    content: ""; position: absolute; bottom: 7px;
+    width: 18px; height: 3px; border-radius: 99px; background: var(--accent);
+  }
+  .tab-count {
+    min-width: 22px; height: 22px; padding: 0 5px;
+    border-radius: 7px; border: 1.8px solid currentColor;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; line-height: 1;
+  }
+
+  /* Draggable & Swipeable Quick Tools Bottom Sheet */
+  .sheet-backdrop {
+    position: absolute; inset: 0; z-index: 60;
+    background: rgba(0,0,0,0.48);
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.24s ease;
+    display: flex; flex-direction: column; justify-content: flex-end;
+  }
+  .sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+  .sheet {
+    border-top: 1px solid var(--line-strong);
+    border-radius: 28px 28px 0 0;
+    padding: 0 0 max(16px, env(safe-area-inset-bottom, 16px));
+    transform: translateY(100%);
+    transition: transform 0.30s var(--spring), height 0.28s var(--spring);
+    will-change: transform;
+    touch-action: none;
+    max-height: 88%;
+    display: flex; flex-direction: column;
+  }
+  .sheet-backdrop.open .sheet { transform: translateY(0); }
+  .sheet.dragging { transition: none !important; }
+  .sheet.expanded { height: 76%; }
+  .drag-zone {
+    padding: 12px 16px 10px; cursor: grab; touch-action: none;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .drag-zone:active { cursor: grabbing; }
+  .sheet-handle {
+    width: 44px; height: 5px; border-radius: 99px;
+    background: var(--line-strong); margin: 0 auto;
+    transition: width 0.2s ease, background 0.2s ease;
+  }
+  .drag-zone:active .sheet-handle { width: 58px; background: var(--accent); }
+  .sheet-head {
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .sheet-title { font-size: 16px; font-weight: 700; }
+
+  /* Swipeable Tools Pager */
+  .pager-viewport {
+    overflow: hidden; width: 100%; touch-action: pan-y;
+  }
+  .pager-track {
+    display: flex; width: 200%;
+    direction: ltr;
+    transition: transform 0.32s var(--spring);
+    will-change: transform;
+  }
+  .pager-page {
+    width: 50%; flex-shrink: 0; padding: 2px 14px 4px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px;
+  }
+  .tool-tile {
+    border: 1px solid var(--line); border-radius: 16px;
+    padding: 14px 6px 11px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    color: var(--text); cursor: pointer; position: relative; font-family: inherit;
+    transition: transform 0.14s var(--bounce), border-color 0.16s ease, background 0.16s ease;
+  }
+  .tool-tile:active { transform: scale(0.91); }
+  .tool-tile.active {
+    border-color: var(--accent);
+    background: var(--accent-soft) !important;
+    color: var(--accent);
+  }
+  .tool-tile.active::after {
+    content: ""; position: absolute; top: 7px; inset-inline-end: 7px;
+    width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
+  }
+  .tool-tile span { font-size: 10.5px; font-weight: 600; text-align: center; color: var(--dim); line-height: 1.25; }
+  .tool-tile.active span { color: var(--text); }
+  .pager-dots {
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+    padding: 14px 0 4px;
+  }
+  .pager-dot {
+    height: 7px; width: 7px; border-radius: 99px; border: 0; padding: 0;
+    background: var(--line-strong); cursor: pointer;
+    transition: width 0.24s var(--spring), background 0.2s ease;
+  }
+  .pager-dot.active { width: 26px; background: var(--accent); }
+
+  /* Redesigned Architectural Tabs Switcher */
+  .tabs-overlay {
+    position: absolute; inset: 0; z-index: 70;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none; transform: translateY(18px) scale(0.985);
+    transition: opacity 0.24s var(--spring), transform 0.28s var(--spring);
+    will-change: transform, opacity;
+  }
+  .tabs-overlay.open { opacity: 1; pointer-events: auto; transform: translateY(0) scale(1); }
+  .tabs-top {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 14px 14px 10px; border-bottom: 1px solid var(--line);
+  }
+  .seg {
+    display: inline-flex; padding: 3px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--raised); gap: 2px;
+  }
+  .seg button {
+    border: 0; background: transparent; color: var(--dim); font-family: inherit;
+    padding: 6px 13px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.18s var(--spring);
+  }
+  .seg button.active { background: var(--text); color: var(--bg); }
+  .tabs-body { flex: 1; overflow-y: auto; padding: 14px; }
+  .tabs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
+  .tabs-strip { display: flex; flex-direction: column; gap: 10px; }
+  .t-card {
+    border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+    display: flex; flex-direction: column; cursor: pointer; position: relative;
+    transition: transform 0.18s var(--bounce), border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  .t-card:active { transform: scale(0.96); }
+  .t-card.current {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px var(--accent), 0 14px 32px var(--accent-soft);
+  }
+  .t-card-head {
+    display: flex; align-items: center; gap: 8px;
+    padding: 10px 10px 9px; border-bottom: 1px solid var(--line);
+  }
+  .t-fav {
+    width: 24px; height: 24px; border-radius: 8px;
+    background: var(--raised); border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; flex-shrink: 0;
+  }
+  .t-card.current .t-fav { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .t-title { flex: 1; font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .t-close {
+    width: 24px; height: 24px; border-radius: 8px; border: 0;
+    background: transparent; color: var(--dim); cursor: pointer;
+    display: flex; align-items: center; justify-content: center; font-size: 12px;
+  }
+  .t-close:hover { background: var(--accent-soft); color: var(--accent); }
+  .t-shot {
+    height: 146px; padding: 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background:
+      linear-gradient(155deg, rgba(255,255,255,0.04), transparent 55%),
+      var(--bg-elev);
+    position: relative;
+  }
+  .t-chrome {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  }
+  .t-dots { display: flex; gap: 4px; }
+  .t-dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); }
+  .t-card.current .t-dots i:first-child { background: var(--accent); }
+  .t-domain {
+    font-size: 10px; color: var(--dim); direction: ltr;
+    padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line);
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .t-mini-lines { display: flex; flex-direction: column; gap: 6px; }
+  .t-mini-lines b { display: block; height: 8px; width: 68%; border-radius: 5px; background: var(--line-strong); }
+  .t-mini-lines s { display: block; height: 5px; width: 92%; border-radius: 4px; background: var(--line); text-decoration: none; }
+  .t-mini-lines u { display: block; height: 5px; width: 54%; border-radius: 4px; background: var(--line); text-decoration: none; }
+  .t-active-badge {
+    position: absolute; bottom: 10px; inset-inline-end: 10px;
+    font-size: 9.5px; font-weight: 800; letter-spacing: 0.06em;
+    padding: 2px 7px; border-radius: 999px;
+    background: var(--accent); color: #fff;
+  }
+  .tabs-dock {
+    padding: 10px 14px max(14px, env(safe-area-inset-bottom, 14px));
+    border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  }
+  .btn-primary {
+    height: 44px; padding: 0 20px; border-radius: 14px; border: 0;
+    background: var(--accent); color: #fff; font-family: inherit;
+    font-size: 13.5px; font-weight: 700; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 7px;
+    box-shadow: 0 8px 20px var(--accent-soft);
+    transition: transform 0.14s var(--bounce);
+  }
+  .btn-primary:active { transform: scale(0.95); }
+  .btn-ghost {
+    height: 44px; padding: 0 16px; border-radius: 14px;
+    border: 1px solid var(--line); background: transparent; color: var(--text);
+    font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Full-Screen Dedicated Settings & Customize Studio */
+  .settings-page {
+    position: absolute; inset: 0; z-index: 80;
+    width: 100%; max-width: 100%; overflow-x: hidden;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none; transform: translateY(16px);
+    transition: opacity 0.20s ease, transform 0.24s var(--spring);
+    will-change: transform, opacity;
+  }
+  .settings-page.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .sp-header {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 14px 14px 12px; border-bottom: 1px solid var(--line);
+    flex-shrink: 0;
+  }
+  .sp-title { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+  .sp-nav {
+    display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto; scrollbar-width: none;
+    border-bottom: 1px solid var(--line); flex-shrink: 0;
+  }
+  .sp-nav::-webkit-scrollbar { display: none; }
+  .sp-chip {
+    height: 34px; padding: 0 13px; border-radius: 999px; flex-shrink: 0;
+    border: 1px solid var(--line); background: transparent; color: var(--dim);
+    font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .sp-chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sp-body { flex: 1; width: 100%; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 14px 16px 36px; display: flex; flex-direction: column; gap: 12px; }
+  .sec-label {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--dim); margin: 4px 4px 0;
+  }
+  .s-row {
+    width: 100%; min-width: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 13px 14px; border-radius: 16px; border: 1px solid var(--line);
+  }
+  .s-row .lbl { font-size: 13.5px; font-weight: 700; }
+  .s-row .sub { font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+  .switch {
+    width: 46px; height: 26px; border-radius: 999px; flex-shrink: 0;
+    border: 0; padding: 3px; background: var(--line-strong);
+    display: flex; align-items: center; cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .switch.on { background: var(--accent); justify-content: flex-end; }
+  .switch i { display: block; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: transform 0.2s var(--spring); }
+  .theme-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; width: 100%; }
+  .theme-card {
+    border: 1px solid var(--line); border-radius: 16px; padding: 14px 8px;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    cursor: pointer; font-family: inherit; color: var(--text); font-size: 12px; font-weight: 700;
+    transition: all 0.18s ease;
+  }
+  .theme-card.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .accent-dots { display: flex; gap: 10px; flex-wrap: wrap; }
+  .a-dot {
+    width: 34px; height: 34px; border-radius: 50%; border: 2px solid transparent;
+    cursor: pointer; transition: transform 0.15s var(--bounce);
+  }
+  .a-dot.active { border-color: var(--text); transform: scale(1.12); }
+  .font-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: 100%; }
+  .font-card {
+    border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px;
+    text-align: start; cursor: pointer; color: var(--text); background: transparent;
+    display: flex; flex-direction: column; gap: 3px;
+    transition: all 0.16s ease;
+  }
+  .font-card.active { border-color: var(--accent); background: var(--accent-soft); }
+  .font-card .fn { font-size: 13.5px; font-weight: 700; }
+  .font-card .ft { font-size: 10.5px; color: var(--dim); font-family: system-ui, sans-serif; }
+  .upload-box {
+    border: 1.5px dashed var(--line-strong); border-radius: 18px;
+    padding: 18px; text-align: center; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 8px;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .upload-box:hover { border-color: var(--accent); background: var(--accent-soft); }
+  .range-input { width: 100%; accent-color: var(--accent); }
+
+  /* Search Overlay */
+  .search-overlay {
+    position: absolute; inset: 0; z-index: 90;
+    background: var(--bg);
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none; transform: translateY(12px);
+    transition: all 0.22s var(--spring);
+  }
+  .search-overlay.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .search-head { display: flex; align-items: center; gap: 8px; padding: 12px; border-bottom: 1px solid var(--line); }
+  .search-field {
+    flex: 1; height: 46px; border-radius: 999px;
+    border: 1.5px solid var(--accent); background: var(--raised);
+    padding: 0 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .search-field input { flex: 1; border: 0; background: transparent; color: var(--text); font-family: inherit; font-size: 14px; outline: none; min-width: 0; }
+  .sug-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 13px 14px; border-radius: 14px; border: 0; background: transparent;
+    color: var(--text); font-family: inherit; font-size: 13.5px; cursor: pointer; width: 100%; text-align: start;
+  }
+  .sug-item:hover { background: var(--raised); }
+
+  .shutter { position: absolute; inset: 0; z-index: 110; background: #fff; opacity: 0; pointer-events: none; }
+  .shutter.go { animation: flash 0.34s ease; }
+  @keyframes flash { 0% { opacity: 0.85; } 100% { opacity: 0; } }
+  .toast {
+    position: absolute; bottom: 84px; left: 50%; transform: translateX(-50%) translateY(10px);
+    padding: 9px 16px; border-radius: 999px; background: var(--text); color: var(--bg);
+    font-size: 12px; font-weight: 700; z-index: 115; opacity: 0; pointer-events: none;
+    transition: all 0.22s var(--spring); white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* === NexoWeb v6.0.0 Mega Visual Polish === */
+/* Light mode fix: crisp matte off-white, zero pink haze, dark readable metallic logo */
+html[data-theme="light"] .ambient-orb { opacity: 0.055 !important; }
+html[data-theme="light"] .ambient-orb.orb-b { opacity: 0.04 !important; }
+html[data-theme="light"] .home-logo iframe { filter: invert(0.88) hue-rotate(180deg) contrast(1.24) saturate(1.1); }
+html[data-theme="light"] .g-card { background: rgba(255,255,255,0.88); border-color: rgba(15,23,42,0.10); box-shadow: 0 6px 20px rgba(15,23,42,0.06); }
+html[data-theme="light"] .g-panel { background: rgba(255,255,255,0.92); border-color: rgba(15,23,42,0.12); }
+html[data-theme="light"] .sheet { background: rgba(255,255,255,0.92); border-color: rgba(15,23,42,0.12); color: #09090b; }
+html[data-theme="light"] .tool-tile { background: rgba(244,245,248,0.92); border-color: rgba(15,23,42,0.09); color: #09090b; }
+html[data-theme="light"] .home-search-input-row { background: rgba(255,255,255,0.96); border-color: rgba(15,23,42,0.14); }
+html[data-theme="light"] .fav-tile { background: rgba(255,255,255,0.94); border-color: rgba(15,23,42,0.10); }
+html[data-theme="light"] .sheet-live-bg { filter: blur(10px) brightness(0.86) saturate(1.08); }
+
+/* Rounded Liquid Glass everywhere (20px-26px) */
+.g-card, .s-row, .about-mini, .tool-tile { border-radius: 20px !important; }
+.sheet { border-radius: 28px 28px 0 0 !important; position: relative; z-index: 2; }
+.sheet-backdrop { overflow: hidden; }
+.sheet-live-bg {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0; pointer-events: none;
+  opacity: 0; transform: scale(1.07);
+  filter: blur(10px) brightness(0.55) saturate(1.1);
+  transition: opacity 0.22s ease;
+}
+.sheet-backdrop.open .sheet-live-bg.has-img { opacity: 1; }
+
+/* Quick Tools pager arrows & counter */
+.pager-bar {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; padding: 8px 16px 4px; direction: ltr;
+}
+.pager-arrow {
+  width: 30px; height: 30px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--glass-card);
+  color: var(--text); font-size: 16px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform 0.14s ease, background 0.14s ease;
+}
+.pager-arrow:active { transform: scale(0.9); }
+.pager-arrow:disabled { opacity: 0.32; cursor: default; }
+.pager-count {
+  font-size: 11px; color: var(--dim); font-weight: 600;
+  min-width: 38px; text-align: center; font-variant-numeric: tabular-nums;
+}
+.pager-dots { padding: 0 !important; }
+
+/* Selected checkmark badge for Settings */
+.theme-card, .font-card, .a-dot { position: relative; }
+.theme-card.active::after, .font-card.active::after {
+  content: '✓'; position: absolute; top: 6px; inset-inline-end: 6px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: var(--accent); color: #fff; font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.28);
+}
+.theme-card.active, .font-card.active {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 1px var(--accent-ring), 0 6px 18px rgba(0,0,0,0.16);
+}
+.s-row.active-opt {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 1px var(--accent-ring);
+}
+
+/* Live Wallpaper Preview Card */
+.wp-preview-box {
+  position: relative; width: 100%; height: 170px; border-radius: 22px;
+  overflow: hidden; border: 1px solid var(--line);
+  background: linear-gradient(135deg, #101016, #1c1015);
+  margin-bottom: 10px;
+}
+.wp-preview-media {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+  transform-origin: center center; transition: transform 0.18s ease, filter 0.18s ease;
+}
+.wp-preview-dim {
+  position: absolute; inset: 0; background: #000; pointer-events: none;
+  transition: opacity 0.18s ease;
+}
+.wp-preview-badge {
+  position: relative; z-index: 2; padding: 10px 14px; height: 100%;
+  display: flex; flex-direction: column; justify-content: space-between;
+  color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.5);
+}
+.wp-preview-pill {
+  align-self: flex-start; font-size: 11px; font-weight: 700;
+  padding: 4px 10px; border-radius: 99px;
+  background: rgba(0,0,0,0.45); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+/* Bilingual Live Font Preview Card */
+.font-live-preview {
+  padding: 16px; border-radius: 22px; border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px;
+}
+.font-live-ar { font-size: 17px; font-weight: 700; line-height: 1.5; direction: rtl; text-align: right; }
+.font-live-en { font-size: 15px; font-weight: 600; line-height: 1.45; direction: ltr; text-align: left; color: var(--dim); }
+.font-live-meta { font-size: 10.5px; color: var(--accent); font-weight: 600; display: flex; justify-content: space-between; }
+
+/* In-app rounded Liquid Glass Modal */
+.nx-modal-bg {
+  position: fixed; inset: 0; z-index: 950;
+  background: rgba(0,0,0,0.52); backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none; align-items: flex-end; justify-content: center;
+  padding: 14px;
+}
+.nx-modal-bg.open { display: flex; }
+.nx-modal-card {
+  width: 100%; max-width: 420px; border-radius: 26px;
+  padding: 18px 16px 14px; border: 1px solid var(--glass-edge);
+  background: var(--glass-panel); backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.48);
+  display: flex; flex-direction: column; gap: 8px;
+}
+html[data-theme="light"] .nx-modal-card { background: rgba(255,255,255,0.95); border-color: rgba(15,23,42,0.12); color: #09090b; }
+.nx-modal-title { font-size: 15px; font-weight: 700; color: var(--text); padding: 0 6px 4px; }
+.nx-modal-opt {
+  width: 100%; text-align: start; padding: 13px 14px; border-radius: 16px;
+  border: 1px solid var(--line); background: var(--glass-card);
+  color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+}
+.nx-modal-opt.danger { color: #f43f5e; border-color: rgba(244,63,94,0.28); }
+.nx-modal-input {
+  width: 100%; padding: 12px 14px; border-radius: 14px;
+  border: 1px solid var(--line-strong); background: var(--raised);
+  color: var(--text); font-family: inherit; font-size: 13.5px; outline: none;
+}
+
+/* Downloads History Card */
+.dl-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 12px 14px; border-radius: 20px; border: 1px solid var(--line);
+}
+.dl-meta { flex: 1; min-width: 0; }
+.dl-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-sub { font-size: 10.5px; color: var(--dim); margin-top: 2px; direction: ltr; text-align: start; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fav-add-tile { border-style: dashed !important; border-color: var(--line-strong) !important; color: var(--accent) !important; font-size: 24px; font-weight: 500; }
+
+
+/* === NexoWeb v7.0.0 Landscape + Crisp Overlay Fixes === */
+body.is-landscape .top-bar { height: 46px !important; }
+body.is-landscape .bottom-dock { height: 54px !important; padding-bottom: 4px !important; }
+.search-overlay { background: rgba(7,7,9,0.58) !important; backdrop-filter: blur(14px) saturate(130%) !important; -webkit-backdrop-filter: blur(14px) saturate(130%) !important; }
+html[data-theme="light"] .search-overlay { background: rgba(244,245,248,0.72) !important; }
+
+</style>
+
+
+<style id="nexo-real-css">
+/* Hide native WebView search clear X button (fixes duplicate X bug!) */
+input[type="search"]::-webkit-search-cancel-button,
+input[type="search"]::-webkit-search-decoration,
+input[type="search"]::-webkit-search-results-button,
+input[type="search"]::-webkit-search-results-decoration {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  display: none !important;
+}
+
+/* Opaque dark-glass live suggestions (prevents favorites bleeding through!) */
+.inline-sugs {
+  background: rgba(14, 14, 20, 0.96) !important;
+  backdrop-filter: blur(22px) saturate(140%) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(140%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  z-index: 45 !important;
+  max-height: 290px;
+  overflow-y: auto;
+}
+html[data-theme="light"] .inline-sugs {
+  background: rgba(255, 255, 255, 0.97) !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+
+/* Fixed 4x2 Quick Tools grid per page + true LTR swipe track */
+.pager-viewport {
+  direction: ltr !important;
+  overflow: hidden !important;
+  width: 100% !important;
+  touch-action: pan-y !important;
+}
+.pager-track {
+  direction: ltr !important;
+  display: flex !important;
+  flex-direction: row !important;
+  transition: transform .30s cubic-bezier(.22,1,.36,1);
+  will-change: transform;
+}
+.pager-page {
+  flex: 0 0 auto !important;
+  box-sizing: border-box !important;
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  grid-auto-rows: max-content !important;
+  gap: 9px !important;
+  padding: 2px 14px 6px !important;
+  direction: rtl !important;
+}
+html[lang="en"] .pager-page { direction: ltr !important; }
+.tool-tile {
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 13px 4px 10px !important;
+  min-height: 76px;
+  justify-content: center;
+}
+.tool-tile span {
+  font-size: 10.5px !important;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+/* Never leak old fake cards behind sheets when browsing natively */
+body.native-browsing #pageMount,
+body.native-browsing #pageMount .webpage { display: none !important; }
+body.native-browsing #bgLayer,
+body.native-browsing #bgMediaHost,
+body.native-browsing #bgScrim { opacity: 0.04; }
+body.native-browsing .topbar-wrap { height: 58px !important; padding-top: 6px !important; padding-bottom: 4px !important; }
+.topbar-wrap.hidden-on-home { display: none !important; }
+
+/* Favorites real favicon support */
+.fav-tile { overflow: hidden; padding: 0; position: relative; }
+.fav-tile img {
+  width: 28px; height: 28px; object-fit: contain; border-radius: 7px; display: block;
+}
+.fav-tile .fav-fb {
+  font-size: 18px; font-weight: 800; line-height: 1;
+}
+
+/* Tabs Switcher real thumbnail & favicon support */
+.t-shot { padding: 0 !important; overflow: hidden !important; background: #0e0e13 !important; }
+.t-shot-img {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: top center; z-index: 1;
+}
+.t-shot-overlay {
+  position: relative; z-index: 2; width: 100%; height: 100%;
+  display: flex; flex-direction: column; justify-content: space-between; padding: 10px;
+  background: linear-gradient(180deg, rgba(7,7,9,0.52) 0%, rgba(7,7,9,0.08) 45%, rgba(7,7,9,0.68) 100%);
+}
+.t-fav { overflow: hidden; padding: 0; }
+.t-fav img { width: 16px; height: 16px; object-fit: contain; border-radius: 4px; }
+.t-ka-badge {
+  position: absolute; bottom: 10px; inset-inline-start: 10px; z-index: 3;
+  font-size: 9px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  background: #10b981; color: #04130d; letter-spacing: 0.03em;
+}
+.t-priv-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
+  background: rgba(225,29,72,.20); color: #fb7185; border: 1px solid rgba(225,29,72,.4);
+}
+
+/* Top bar Quick Search Engine picker */
+.engine-quick-btn {
+  width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--raised); color: var(--text);
+  font-size: 13px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: transform .14s ease, border-color .16s ease;
+}
+.engine-quick-btn:active { transform: scale(0.90); }
+.engine-quick-menu {
+  position: absolute; top: 60px; inset-inline-end: 12px; z-index: 95;
+  min-width: 190px; border-radius: 18px; padding: 6px;
+  background: rgba(14,14,20,0.97); border: 1px solid var(--line-strong);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 18px 44px rgba(0,0,0,0.55);
+  display: none; flex-direction: column; gap: 2px;
+}
+.engine-quick-menu.open { display: flex; }
+.eq-item {
+  width: 100%; display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 12px; border-radius: 12px; border: 0; background: transparent;
+  color: var(--text); font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.eq-item:hover, .eq-item.active { background: var(--accent-soft); color: var(--accent); }
+
+/* Tools Customize Drag & Drop + Search */
+.tool-search-input {
+  width: 100%; height: 42px; border-radius: 14px; border: 1px solid var(--line);
+  background: var(--raised); color: var(--text); padding: 0 14px;
+  font-family: inherit; font-size: 13.5px; outline: none;
+}
+.tool-search-input:focus { border-color: var(--accent); }
+.tool-cust-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border-radius: 14px; margin-bottom: 7px; border: 1px solid var(--line);
+  user-select: none; -webkit-user-select: none; transition: transform .15s ease, border-color .15s ease, opacity .15s ease;
+}
+.tool-cust-row.dragging {
+  opacity: 0.92; transform: scale(1.02); border-color: var(--accent);
+  box-shadow: 0 12px 28px rgba(0,0,0,0.45); z-index: 10; position: relative;
+}
+.drag-handle {
+  width: 30px; height: 32px; display: flex; align-items: center; justify-content: center;
+  color: var(--dim); font-size: 17px; cursor: grab; touch-action: none; flex-shrink: 0;
+}
+.tool-cust-row .tc-name { flex: 1; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tool-vis-btn {
+  min-width: 34px; height: 32px; border-radius: 10px; border: 1px solid var(--line);
+  background: transparent; color: var(--dim); font-size: 13px; cursor: pointer;
+}
+.tool-vis-btn.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.native-sel { width:100%; height:44px; border-radius:14px; border:1px solid var(--line); background:var(--surface, rgba(255,255,255,.06)); color:var(--text); padding:0 12px; font-size:13.5px; outline:none; font-family:inherit; }
+.native-sel option { background:#111116; color:#fff; }
+.nexo-stat-pill { display:inline-flex; align-items:center; gap:6px; padding:6px 12px; border-radius:999px; font-size:11.5px; font-weight:700; border:1px solid var(--line); background:rgba(225,29,72,.12); color:var(--text); }
+.about-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; width:100%; }
+.about-mini { padding:12px; border-radius:14px; border:1px solid var(--line); text-align:start; }
+.about-mini b { display:block; font-size:12px; margin-bottom:2px; color:var(--text); }
+.about-mini span { font-size:10.5px; color:var(--dim); line-height:1.4; }
+</style>
+<style id="nexo-a11y">
+/* 7px dots need a finger-sized hit area; 24px close buttons get a larger one */
+.pager-dot, .t-close { position: relative; }
+.pager-dot::after { content: ""; position: absolute; inset: -9px -3px; }
+.t-close::after { content: ""; position: absolute; inset: -8px; }
+/* WCAG 2.2 AA: keyboard focus visibility & reduced motion */
+:focus-visible { outline: 2px solid var(--accent, #E11D48) !important; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+<style id="nexo-v11">
+/* Flat bars that exactly match the native page margins (58 top, 64 bottom) */
+.topbar-wrap, body.native-browsing .topbar-wrap { height: 58px !important; max-height: 58px; padding: 0 !important; overflow: visible; }
+.topbar { height: 58px; padding: 8px 10px !important; margin: 0 !important; border-radius: 0 !important; border: 0 !important; border-bottom: 1px solid var(--line) !important; background: var(--bg) !important; box-shadow: none !important; }
+.addr-pill { box-shadow: none !important; background: var(--raised) !important; }
+.bottom-dock-wrap { height: 64px; padding: 0 !important; }
+.bottom-bar { height: 64px !important; border-radius: 0 !important; border: 0 !important; border-top: 1px solid var(--line) !important; background: var(--bg) !important; box-shadow: none !important; }
+/* Phone-mockup frame is for desktop previews only, never for tablets or landscape in the app */
+html.in-app .device { width: 100% !important; height: 100% !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; }
+html.in-app .stage { padding: 0 !important; }
+/* Tools drawer over the live page */
+html.sheet-over-page, html.sheet-over-page body, html.sheet-over-page .stage, html.sheet-over-page .device { background: transparent !important; }
+html.sheet-over-page .bg-media-layer, html.sheet-over-page .ambient-orb, html.sheet-over-page #pageMount, html.sheet-over-page #hudStack, html.sheet-over-page .tint-overlay { display: none !important; }
+.sheet-backdrop { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; background: rgba(0,0,0,0.38) !important; }
+.sheet { max-height: 92% !important; }
+.pager-page { max-height: 56vh; overflow-y: auto; align-content: start; }
+.tool-tile { min-height: 74px !important; padding: 10px 3px 8px !important; gap: 6px !important; border-radius: 18px !important; }
+.pager-bar { padding: 10px 16px 2px !important; }
+/* Settings menu */
+.set-item { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; border-radius: 18px; border: 1px solid var(--line); background: var(--raised); color: var(--text); font-family: inherit; text-align: start; cursor: pointer; }
+.set-item:active { transform: scale(0.98); }
+.set-item .ico { width: 42px; height: 42px; flex-shrink: 0; border-radius: 14px; display: flex; align-items: center; justify-content: center; background: var(--accent-soft); color: var(--accent); }
+.set-item b { display: block; font-size: 14px; } .set-item small { display: block; font-size: 11.5px; color: var(--dim); margin-top: 2px; }
+.set-item .chev { margin-inline-start: auto; color: var(--dim); }
+html[dir="ltr"] #spBack { transform: scaleX(-1); }
+/* Live preview */
+.pv { position: relative; overflow: hidden; border-radius: 22px; border: 1px solid var(--line-strong); background: var(--bg); min-height: 210px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; }
+.pv > img, .pv > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.pv > i { position: absolute; inset: 0; background: var(--bg); opacity: var(--bg-dim); }
+.pv > * { z-index: 1; } .pv > img, .pv > video, .pv > i { z-index: 0; }
+.pv .pv-title { font-size: 22px; font-weight: 800; letter-spacing: .12em; font-family: var(--font-ui); }
+.pv .pv-search { width: 82%; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--raised); font-size: 12px; color: var(--dim); }
+.pv .pv-favs { display: flex; gap: 10px; } .pv .pv-favs span { width: 38px; height: 38px; border-radius: 13px; background: var(--raised); border: 1px solid var(--line); display: flex; align-items: center; justify-content: center; font-weight: 800; }
+.pv .pv-btn { padding: 6px 18px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; }
+html.corners-square .g-card, html.corners-square .set-item, html.corners-square .tool-tile, html.corners-square .fav-tile, html.corners-square .pv { border-radius: 8px !important; }
+html.no-motion *, html.no-motion *::before, html.no-motion *::after { animation: none !important; transition: none !important; }
+.home-clock { text-align: center; font-size: 40px; font-weight: 800; font-variant-numeric: tabular-nums; margin: 6px 0; }
+</style>
+<style id="nexo-v12">
+/* Monochrome surfaces; red only marks what is active or primary. !important beats the inline accent tint. */
+:root { --bg:#0a0a0b !important; --bg-elev:#111113 !important; --surface:#141416 !important; --raised:#19191c !important; --line:rgba(255,255,255,.09) !important; --line-strong:rgba(255,255,255,.18) !important; --text:#f5f5f6 !important; --dim:#9a9aa2 !important; --accent-soft:rgba(255,255,255,.08) !important; --accent-ring:rgba(255,255,255,.16) !important; }
+html[data-theme="light"] { --bg:#f5f5f7 !important; --bg-elev:#fff !important; --surface:#fff !important; --raised:#fff !important; --line:rgba(0,0,0,.08) !important; --line-strong:rgba(0,0,0,.18) !important; --text:#0c0c0e !important; --dim:#64646c !important; --accent-soft:rgba(0,0,0,.05) !important; --accent-ring:rgba(0,0,0,.12) !important; }
+.ambient-orb { display:none !important; }
+*, *::before, *::after { backdrop-filter:none !important; -webkit-backdrop-filter:none !important; -webkit-tap-highlight-color:transparent; }
+.g-card::before, .g-panel::before, .g-card::after, .g-panel::after { display:none !important; }
+html .g-card, html .g-panel, html .sheet, html .nx-modal-card { background-image:none !important; }
+html[data-style] .g-card, html[data-theme="light"] .g-card { background:var(--raised) !important; border:1px solid var(--line) !important; box-shadow:0 1px 2px rgba(0,0,0,.06) !important; }
+html[data-style] .g-panel, html[data-theme="light"] .g-panel, html .sheet, html .nx-modal-card { background:var(--surface) !important; border-color:var(--line) !important; }
+html[data-style="liquid_glass"] .g-card { box-shadow:inset 0 1px 0 rgba(255,255,255,.07), 0 6px 18px rgba(0,0,0,.14) !important; }
+html[data-theme="light"][data-style="liquid_glass"] .g-card { box-shadow:inset 0 1px 0 #fff, 0 6px 18px rgba(0,0,0,.06) !important; }
+.tool-tile { background:var(--raised) !important; color:var(--text) !important; }
+.tool-tile.active { border-color:var(--text) !important; }
+.tool-tile.active svg { color:var(--accent); }
+.sp-chip.active { background:var(--text) !important; color:var(--bg) !important; border-color:var(--text) !important; }
+.set-item .ico { background:var(--accent-soft) !important; color:var(--text) !important; }
+.theme-card small { font-size:10px; color:var(--dim); }
+.theme-card.active { border:2px solid var(--text) !important; }
+input[type=range] { accent-color:var(--accent); }
+/* Crisp, even icons */
+svg { shape-rendering:geometricPrecision; }
+.tool-tile svg, .set-item svg { width:24px !important; height:24px !important; stroke-width:1.6 !important; }
+/* Compact bars */
+.topbar-wrap, body.native-browsing .topbar-wrap { height:50px !important; max-height:50px; }
+.topbar { height:50px; padding:4px 8px !important; }
+.topbar .addr-pill, .topbar .engine-quick-btn, .topbar .icon-btn { height:40px !important; min-height:40px !important; }
+.topbar .engine-quick-btn, .topbar .icon-btn { width:40px !important; min-width:40px; }
+.bottom-dock-wrap, .bottom-bar { height:52px !important; }
+/* The drawer pages scroll vertically; horizontal swipes belong to the pager */
+#pagerViewport, #pagerViewport * { touch-action:pan-y !important; }
+/* Quiet motion */
+@keyframes nxIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+#spBody > * { animation:nxIn .22s ease both; }
+#spBody > *:nth-child(2) { animation-delay:.02s; } #spBody > *:nth-child(3) { animation-delay:.04s; } #spBody > *:nth-child(n+4) { animation-delay:.06s; }
+.tool-tile, .set-item, .sp-chip, .icon-btn, .fav-tile { transition:transform .12s ease, border-color .12s ease; }
+.tool-tile:active, .sp-chip:active, .icon-btn:active, .fav-tile:active { transform:scale(.95); }
+@media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+/* Own picker instead of the system's grey radio popup */
+select.nx-enhanced { display:none !important; }
+.nx-select { display:flex; align-items:center; justify-content:space-between; gap:10px; width:100%; min-height:44px; padding:10px 14px; border-radius:14px; border:1px solid var(--line); background:var(--raised); color:var(--text); font:inherit; font-size:13px; }
+.nx-pick { position:fixed; inset:0; z-index:400; display:flex; align-items:flex-end; background:rgba(0,0,0,.45); }
+.nx-pick > div { width:100%; max-height:75%; overflow-y:auto; padding:10px 12px 16px; border-radius:24px 24px 0 0; background:var(--surface); border-top:1px solid var(--line); animation:nxIn .2s ease both; }
+.nx-pick button { display:flex; justify-content:space-between; align-items:center; width:100%; min-height:50px; padding:0 14px; border:0; border-radius:14px; background:transparent; color:var(--text); font:inherit; font-size:14px; text-align:start; }
+.nx-pick button.sel { background:var(--accent-soft); font-weight:800; }
+.nx-pick button.sel::after { content:"✓"; color:var(--accent); font-weight:900; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="device" id="device">
+    <!-- Custom Image / Video Background -->
+    <div class="bg-media-layer" id="bgLayer">
+      <div id="bgMediaHost"></div>
+      <div class="bg-media-scrim" id="bgScrim"></div>
+    </div>
+    <div class="ambient-orb orb-a"></div>
+    <div class="ambient-orb orb-b"></div>
+
+    <!-- Real HTML Launch Splash -->
+    <div class="splash" id="splash" onclick="hideSplash()">
+      <iframe id="splashFrame" src="assets/logo/nexo_logo_splash.html?theme=dark&hud=1"></iframe>
+      <div class="splash-foot">
+        <div style="color:var(--text);font-weight:700;letter-spacing:.04em;">Ilya-PS Labs</div>
+        <div>https://ilya-ps.pages.dev</div>
+      </div>
+    </div>
+
+    <!-- Top Address Bar — Hidden automatically on Home Page -->
+    <div class="topbar-wrap hidden-on-home" id="topbarWrap">
+      <header class="topbar g-panel">
+        <button aria-label="تحديث" class="icon-btn" id="btnReload" onclick="refreshPage()"></button>
+        <div class="addr-pill g-card" onclick="openSearch()">
+          <span id="lockIcon" style="display:flex;color:var(--accent);"></span>
+          <span class="addr-text" id="addrText"></span>
+        </div>
+        <button class="engine-quick-btn" id="btnTopEngine" onclick="toggleTopEngineMenu()" title="Search Engine">G</button>
+        <div class="progress-rail"><div class="progress-bar" id="progressBar"></div></div>
+      </header>
+      <div class="engine-quick-menu" id="topEngineMenu"></div>
+    </div>
+
+    <!-- Main Viewport -->
+    <main class="viewport" id="viewport">
+      <div class="hud-stack" id="hudStack"></div>
+      <div id="pageMount" style="display:flex;flex-direction:column;flex:1;"></div>
+      <div class="tint-overlay" id="tintOverlay"></div>
+    </main>
+
+    <!-- Floating Liquid Glass Bottom Dock -->
+    <div class="bottom-dock-wrap">
+      <nav class="bottom-bar g-panel">
+        <button aria-label="القائمة" class="nav-btn" id="bMenu" onclick="openToolsSheet()"></button>
+        <button aria-label="التبويبات" class="nav-btn" id="bTabs" onclick="openTabs()"><span class="tab-count" id="tabCount">2</span></button>
+        <button aria-label="الرئيسية" class="nav-btn" id="bHome" onclick="goHome()"></button>
+        <button aria-label="رجوع" class="nav-btn" id="bBack" onclick="navBack()"></button>
+        <button aria-label="تقدّم" class="nav-btn" id="bForward" onclick="navForward()"></button>
+      </nav>
+    </div>
+
+    <!-- Draggable & Swipeable Quick Tools Drawer -->
+    <div class="sheet-backdrop" id="toolsBackdrop" onclick="if(event.target===this)closeToolsSheet()">
+      <div class="sheet g-panel" id="toolsSheet">
+        <div class="drag-zone" id="dragZone">
+          <div class="sheet-handle"></div>
+          <div class="sheet-head">
+            <div class="sheet-title" id="toolsTitle"></div>
+            <button class="sp-chip" style="height:30px;" onclick="closeToolsSheet();openSettings('tools');" id="toolsSettingsBtn"></button>
+          </div>
+        </div>
+        <div class="pager-viewport" id="pagerViewport" dir="ltr">
+          <div class="pager-track" id="pagerTrack" dir="ltr"></div>
+        </div>
+        <div class="pager-bar"><div class="pager-dots" id="pagerDots"></div></div>
+      </div>
+    </div>
+
+    <!-- Redesigned Tabs Switcher -->
+    <div class="tabs-overlay" id="tabsOverlay">
+      <div class="tabs-top g-panel">
+        <div class="seg">
+          <button id="scopeNormal" class="active" onclick="setTabScope('normal')"></button>
+          <button id="scopePrivate" onclick="setTabScope('private')"></button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <div class="seg">
+            <button id="viewGrid" class="active" onclick="setTabView('grid')">Grid</button>
+            <button id="viewStrip" onclick="setTabView('strip')">Strip</button>
+          </div>
+          <button aria-label="إغلاق" class="icon-btn" onclick="closeTabs()">✕</button>
+        </div>
+      </div>
+      <div class="tabs-body" id="tabsBody"></div>
+      <div class="tabs-dock g-panel">
+        <button class="btn-ghost" onclick="clearAllTabs()" id="btnClearTabs"></button>
+        <button class="btn-primary" onclick="newTab()">+ <span id="lblNewTab"></span></button>
+      </div>
+    </div>
+
+    <!-- Dedicated Full-Screen Settings & Customize Studio -->
+    <div class="settings-page" id="settingsPage">
+      <div class="sp-header g-panel">
+        <button aria-label="رجوع" class="icon-btn" id="spBack" onclick="openSettings('menu')">→</button>
+        <div class="sp-title" id="spTitle" style="flex:1"></div>
+        <button aria-label="إغلاق" class="icon-btn" onclick="closeSettings()">✕</button>
+      </div>
+      <div class="sp-nav g-panel" id="spNav"></div>
+      <div class="sp-body" id="spBody"></div>
+    </div>
+
+    <!-- Search Overlay -->
+    <div class="search-overlay" id="searchOverlay">
+      <div class="search-head g-panel">
+        <div class="search-field" style="padding-inline-end:4px;">
+          <span id="sIcon" style="color:var(--accent);display:flex;"></span>
+          <input id="searchInput" type="text" inputmode="search" enterkeyhint="go" autocomplete="off" onkeydown="if(event.key==='Enter')submitSearch()" />
+          <button class="big-x-btn" style="width:42px;height:42px;" aria-label="Close" onclick="const inp=document.getElementById('searchInput');if(inp.value){inp.value='';renderSuggestions('');inp.focus();}else{closeSearch();}">✕</button>
+        </div>
+      </div>
+      <div class="sp-nav" id="engineStrip"></div>
+      <div class="sp-body" id="sugList" style="gap:4px;"></div>
+    </div>
+
+    <div class="shutter" id="shutter"></div>
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+
+<script>
+const AR_FONTS = [
+  { name: 'Cairo', fam: '"Cairo", sans-serif', tag: 'شائع · عصري' },
+  { name: 'Tajawal', fam: '"Tajawal", sans-serif', tag: 'نظيف · يومي' },
+  { name: 'IBM Plex Sans Arabic', fam: '"IBM Plex Sans Arabic", sans-serif', tag: 'هندسي · دقيق' },
+  { name: 'Noto Kufi Arabic', fam: '"Noto Kufi Arabic", sans-serif', tag: 'رسمي · كوفي' },
+  { name: 'Amiri', fam: '"Amiri", serif', tag: 'كلاسيكي · مزخرف' },
+  { name: 'Reem Kufi', fam: '"Reem Kufi", sans-serif', tag: 'مزخرف · حديث' },
+  { name: 'Readex Pro', fam: '"Readex Pro", sans-serif', tag: 'تقني · متوازن' },
+  { name: 'Almarai', fam: '"Almarai", sans-serif', tag: 'بسيط · واضح' },
+  { name: 'Scheherazade New', fam: '"Scheherazade New", serif', tag: 'خط نسخ تقليدي' },
+  { name: 'Changa', fam: '"Changa", sans-serif', tag: 'جريء · بارز' },
+];
+
+const EN_FONTS = [
+  { name: 'Inter', fam: '"Inter", sans-serif', tag: 'Popular · Clean' },
+  { name: 'Space Grotesk', fam: '"Space Grotesk", sans-serif', tag: 'Futuristic' },
+  { name: 'Plus Jakarta Sans', fam: '"Plus Jakarta Sans", sans-serif', tag: 'Modern UI' },
+  { name: 'IBM Plex Sans', fam: '"IBM Plex Sans", sans-serif', tag: 'Engineered' },
+  { name: 'Playfair Display', fam: '"Playfair Display", serif', tag: 'Editorial Serif' },
+  { name: 'Cinzel', fam: '"Cinzel", serif', tag: 'Classic Engraved' },
+  { name: 'Syne', fam: '"Syne", sans-serif', tag: 'Artistic Display' },
+  { name: 'Orbitron', fam: '"Orbitron", sans-serif', tag: 'Sci-Fi Geometric' },
+  { name: 'JetBrains Mono', fam: '"JetBrains Mono", monospace', tag: 'Technical Mono' },
+  { name: 'Lora', fam: '"Lora", serif', tag: 'Literary Serif' },
+];
+
+const ACCENTS = [
+  { id: 'crimson', dark: '#e11d48', light: '#c8102e', nameAr: 'قرمزي', nameEn: 'Crimson' },
+  { id: 'ruby', dark: '#f43f5e', light: '#be123c', nameAr: 'ياقوتي', nameEn: 'Ruby' },
+  { id: 'silver', dark: '#e4e4e7', light: '#18181b', nameAr: 'أبيض/أسود', nameEn: 'Mono' },
+  { id: 'amber', dark: '#f59e0b', light: '#b45309', nameAr: 'عنبر', nameEn: 'Amber' },
+  { id: 'emerald', dark: '#10b981', light: '#047857', nameAr: 'زمردي', nameEn: 'Emerald' },
+];
+
+const TOOL_META = {
+  adblock:   { ar: 'مانع الإعلانات', en: 'Ad Shield', icon: 'nx_shield' },
+  reader:    { ar: 'وضع القراءة', en: 'Reader', icon: 'nx_reader' },
+  night:     { ar: 'فلتر ليلي', en: 'Night Tint', icon: 'nx_night' },
+  desktop:   { ar: 'سطح المكتب', en: 'Desktop', icon: 'nx_desktop' },
+  speed:     { ar: 'سرعة الفيديو', en: 'Speed', icon: 'nx_speed' },
+  autoscroll:{ ar: 'تمرير تلقائي', en: 'Auto-Scroll', icon: 'nx_scroll' },
+  translate: { ar: 'ترجمة', en: 'Translate', icon: 'nx_translate' },
+  speak:     { ar: 'قراءة صوتية', en: 'Read Aloud', icon: 'nx_speak' },
+  screenshot:{ ar: 'لقطة شاشة', en: 'Screenshot', icon: 'nx_camera' },
+  hide:      { ar: 'إخفاء عنصر', en: 'Hide Item', icon: 'nx_hide' },
+  sniffer:   { ar: 'صائد الوسائط', en: 'Media', icon: 'nx_media' },
+  bookmarks: { ar: 'المفضلة', en: 'Bookmarks', icon: 'nx_bookmarks' },
+  history:   { ar: 'السجل', en: 'History', icon: 'nx_history' },
+  appearance:{ ar: 'المظهر', en: 'Appearance', icon: 'nx_palette' },
+  settings:  { ar: 'الإعدادات', en: 'Settings', icon: 'nx_settings' },
+  clear:     { ar: 'مسح البيانات', en: 'Clear Data', icon: 'nx_clear' },
+};
+
+const SVG = {
+  nx_menu: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>',
+  nx_home: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
+  nx_back: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
+  nx_forward: '<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
+  nx_reload: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>',
+  nx_settings: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1-2 3.5-1.6-.6a1.7 1.7 0 0 0-1.9.6l-.6 1.5h-4l-.6-1.5a1.7 1.7 0 0 0-1.9-.6l-1.6.6-2-3.5.1-.1a1.6 1.6 0 0 0 .3-1.8l-1-1.3v-3.4l1-1.3a1.6 1.6 0 0 0-.3-1.8l-.1-.1 2-3.5 1.6.6a1.7 1.7 0 0 0 1.9-.6L10 2h4l.6 1.5a1.7 1.7 0 0 0 1.9.6l1.6-.6 2 3.5-.1.1a1.6 1.6 0 0 0 .3 1.8l1 1.3v3.4z"/></svg>',
+  nx_palette: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/><circle cx="12" cy="15" r="1.2" fill="currentColor"/></svg>',
+  nx_search: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
+  nx_lock: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>',
+  nx_shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V6z"/></svg>',
+  nx_reader: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16M4 10h16M4 15h11M4 19h8"/></svg>',
+  nx_night: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+  nx_desktop: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+  nx_speed: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 12l4-3"/></svg>',
+  nx_scroll: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v16m0 0-4-4m4 4 4-4"/></svg>',
+  nx_translate: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 20-5-10-5 10m1.5-3h7"/></svg>',
+  nx_speak: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>',
+  nx_camera: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+  nx_hide: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/></svg>',
+  nx_media: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',
+  nx_bookmarks: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+  nx_history: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M12 7v5l3 2"/></svg>',
+  nx_clear: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+};
+
+const STATE = {
+  lang: 'ar',
+  themeMode: 'auto', // 'dark' | 'light' | 'auto'
+  visualStyle: 'liquid_glass', // Liquid Glass is DEFAULT
+  accent: 'crimson',
+  arFont: 'Cairo',
+  enFont: 'Inter',
+  bgUrl: null,
+  bgType: null, // 'image' | 'video'
+  bgFit: 'cover',
+  bgDim: 0.35,
+  bgRotate: 0,
+  bgZoom: 1.0,
+  bgPosX: 50,
+  bgPosY: 50,
+  bgBlur: 0,
+  home: { showStatus: true, showLogo: true, showSearch: true, showFavs: true, roundSearch: true },
+  favorites: [
+    { name: 'DuckDuckGo', url: 'https://duckduckgo.com' },
+    { name: 'Wikipedia', url: 'https://ar.wikipedia.org' },
+    { name: 'GitHub', url: 'https://github.com' },
+    { name: 'MDN Docs', url: 'https://developer.mozilla.org' },
+  ],
+  tabs: [
+    { id: 1, title: 'الرئيسية', url: 'nexo://home', private: false, history: ['nexo://home'], hIndex: 0 },
+    { id: 2, title: 'Nexo Design System', url: 'https://nexo.dev/design', private: false, history: ['nexo://home', 'https://nexo.dev/design'], hIndex: 1 },
+  ],
+  activeTabId: 1,
+  tabScope: 'normal',
+  tabView: 'grid',
+  nextTabId: 3,
+  searchEngine: 'Google',
+  toolsPage: 0,
+  settingsTab: 'appearance',
+  toolOrder: ['adblock','reader','night','desktop','speed','autoscroll','translate','speak','screenshot','hide','sniffer','bookmarks','history','appearance','settings','clear'],
+  tools: { adblock: true, reader: false, night: false, desktop: false, speed: 0, autoscroll: false, translate: false, speak: false, hide: false, sniffer: false },
+  autoScrollRaf: null,
+  icons: {},
+};
+
+const t = (ar, en) => STATE.lang === 'ar' ? ar : en;
+const ic = (k) => SVG[k] || STATE.icons[k] || SVG.nx_menu;
+const activeTab = () => STATE.tabs.find(x => x.id === STATE.activeTabId) || null;
+const sysDarkMQ = window.matchMedia('(prefers-color-scheme: dark)');
+
+function effectiveTheme() {
+  if (STATE.themeMode === 'auto') return sysDarkMQ.matches ? 'dark' : 'light';
+  return STATE.themeMode;
+}
+
+
+// === NexoWeb v7.0.0 Full Settings Persistence ===
+const PREFS_V7_KEY = 'nx_prefs_v7';
+function loadPrefsV7() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFS_V7_KEY) || 'null');
+    if (!p || typeof p !== 'object') return;
+    ['themeMode','visualStyle','accent','lang','arFont','enFont','bgRotate','bgZoom','bgPosX','bgPosY','bgBlur','bgDim'].forEach(k => {
+      if (p[k] !== undefined && p[k] !== null) STATE[k] = p[k];
+    });
+    if (p.home && typeof p.home === 'object') STATE.home = Object.assign(STATE.home, p.home);
+  } catch(e) {}
+}
+function savePrefsV7() {
+  try {
+    localStorage.setItem(PREFS_V7_KEY, JSON.stringify({
+      themeMode: STATE.themeMode,
+      visualStyle: STATE.visualStyle,
+      accent: STATE.accent,
+      lang: STATE.lang,
+      arFont: STATE.arFont,
+      enFont: STATE.enFont,
+      bgRotate: STATE.bgRotate,
+      bgZoom: STATE.bgZoom,
+      bgPosX: STATE.bgPosX,
+      bgPosY: STATE.bgPosY,
+      bgBlur: STATE.bgBlur,
+      bgDim: STATE.bgDim,
+      home: STATE.home
+    }));
+  } catch(e) {}
+}
+loadPrefsV7();
+
+function applyAppearance() {
+  const th = effectiveTheme();
+  document.documentElement.setAttribute('data-theme', th);
+  document.documentElement.setAttribute('data-style', STATE.visualStyle);
+  document.documentElement.setAttribute('lang', STATE.lang);
+  document.documentElement.setAttribute('dir', STATE.lang === 'ar' ? 'rtl' : 'ltr');
+
+  const acc = ACCENTS.find(a => a.id === STATE.accent) || ACCENTS[0];
+  const color = th === 'light' ? acc.light : acc.dark;
+  document.documentElement.style.setProperty('--accent', color);
+  document.documentElement.style.setProperty('--accent-soft', th === 'light' ? 'rgba(200,16,46,0.10)' : 'rgba(225,29,72,0.16)');
+
+  const arF = (AR_FONTS.find(f => f.name === STATE.arFont) || AR_FONTS[0]).fam;
+  const enF = (EN_FONTS.find(f => f.name === STATE.enFont) || EN_FONTS[0]).fam;
+  document.documentElement.style.setProperty('--font-ui', `${enF}, ${arF}`);
+  document.documentElement.style.setProperty('--font-en', enF);
+  document.documentElement.style.setProperty('--font-ar', arF);
+  savePrefsV7();
+  document.documentElement.style.setProperty('--bg-dim', String(STATE.bgDim));
+
+  const sf = document.getElementById('splashFrame');
+  if (sf && sf.contentWindow && sf.contentWindow.setTheme) sf.contentWindow.setTheme(th);
+  const gf = document.getElementById('homeGlowFrame');
+  if (gf && gf.contentWindow && gf.contentWindow.setTheme) gf.contentWindow.setTheme(th);
+
+  applyBgMedia();
+}
+sysDarkMQ.addEventListener('change', () => { if (STATE.themeMode === 'auto') { applyAppearance(); render(); } });
+
+function applyBgMedia() {
+  const layer = document.getElementById('bgLayer');
+  const host = document.getElementById('bgMediaHost');
+  layer.className = 'bg-media-layer';
+  if (!STATE.bgUrl) { host.innerHTML = ''; return; }
+  let el = host.querySelector(STATE.bgType === 'video' ? 'video' : 'img');
+  const safeBg = safeMediaUrl(STATE.bgUrl);
+  if (!safeBg) { host.innerHTML = ''; return; }
+  if (!el || el.src !== safeBg) {
+    const elAttr = safeBg.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    host.innerHTML = STATE.bgType === 'video'
+      ? `<video src="${elAttr}" autoplay loop muted playsinline></video>`
+      : `<img src="${elAttr}" alt="" />`;
+    el = host.firstElementChild;
+  }
+  const rot = STATE.bgRotate || 0;
+  // Auto-scale on 90/270 deg rotation so portrait/landscape fills completely with zero black bars
+  const rotBoost = (Math.abs(rot) % 180 === 90) ? 1.85 : 1.0;
+  const scale = Math.max(STATE.bgZoom || 1, rotBoost);
+  el.style.objectFit = 'cover';
+  el.style.objectPosition = `${STATE.bgPosX}% ${STATE.bgPosY}%`;
+  el.style.transform = `rotate(${rot}deg) scale(${scale.toFixed(2)})`;
+  el.style.filter = STATE.bgBlur > 0 ? `blur(${STATE.bgBlur}px)` : 'none';
+}
+
+function handleBgUpload(input) {
+  const file = input.files && input.files[0];
+  if (!file) return;
+  if (STATE.bgUrl && STATE.bgUrl.startsWith('blob:')) URL.revokeObjectURL(STATE.bgUrl);
+  STATE.bgUrl = URL.createObjectURL(file);
+  STATE.bgType = file.type.startsWith('video/') ? 'video' : 'image';
+  applyBgMedia();
+  toast(STATE.bgType === 'video' ? t('تم تعيين خلفية فيديو', 'Video wallpaper applied') : t('تم تعيين خلفية صورة', 'Image wallpaper applied'));
+  renderSettings();
+}
+
+function clearBgMedia() {
+  if (STATE.bgUrl && STATE.bgUrl.startsWith('blob:')) URL.revokeObjectURL(STATE.bgUrl);
+  STATE.bgUrl = null; STATE.bgType = null;
+  applyBgMedia();
+  renderSettings();
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+function hideSplash() { document.getElementById('splash').classList.add('hidden'); }
+function replaySplash() {
+  const s = document.getElementById('splash');
+  const f = document.getElementById('splashFrame');
+  s.classList.remove('hidden');
+  f.src = 'assets/logo/nexo_logo_splash.html?theme=' + effectiveTheme() + '&hud=1&t=' + Date.now();
+  clearTimeout(replaySplash._t);
+  replaySplash._t = setTimeout(hideSplash, 2600);
+}
+
+function animateLoad(cb) {
+  const bar = document.getElementById('progressBar');
+  bar.style.opacity = '1'; bar.style.width = '30%';
+  setTimeout(() => bar.style.width = '78%', 120);
+  setTimeout(() => {
+    bar.style.width = '100%';
+    if (cb) cb();
+    setTimeout(() => { bar.style.opacity = '0'; bar.style.width = '0%'; }, 220);
+  }, 320);
+}
+
+function openUrl(url, title) {
+  let tab = activeTab();
+  if (!tab) { newTab(); tab = activeTab(); }
+  animateLoad(() => {
+    tab.url = url;
+    tab.title = title || url.replace(/^https?:\/\//,'').split('/')[0];
+    tab.history = tab.history.slice(0, tab.hIndex + 1);
+    tab.history.push(url);
+    tab.hIndex = tab.history.length - 1;
+    render();
+  });
+}
+function goHome() { openUrl('nexo://home', t('الرئيسية', 'Nexo Home')); }
+function refreshPage() { animateLoad(() => toast(t('تم التحديث', 'Refreshed'))); }
+function navBack() {
+  const tab = activeTab();
+  if (!tab || tab.hIndex <= 0) return;
+  tab.hIndex--; tab.url = tab.history[tab.hIndex];
+  tab.title = tab.url === 'nexo://home' ? t('الرئيسية', 'Nexo Home') : tab.url.replace(/^https?:\/\//,'').split('/')[0];
+  render();
+}
+function navForward() {
+  const tab = activeTab();
+  if (!tab || tab.hIndex >= tab.history.length - 1) return;
+  tab.hIndex++; tab.url = tab.history[tab.hIndex];
+  tab.title = tab.url === 'nexo://home' ? t('الرئيسية', 'Nexo Home') : tab.url.replace(/^https?:\/\//,'').split('/')[0];
+  render();
+}
+
+function renderHuds() {
+  const st = document.getElementById('hudStack');
+  const out = [];
+  if (STATE.tools.desktop) out.push(`<div class="tool-hud g-card"><span>${t('وضع سطح المكتب نشط','Desktop mode active')}</span><button class="hud-btn" onclick="toggleTool('desktop')">${t('إيقاف','Off')}</button></div>`);
+  if (STATE.tools.translate) out.push(`<div class="tool-hud g-card"><span>${t('مترجم: EN → AR','Translated: EN → AR')}</span><button class="hud-btn" onclick="toggleTool('translate')">${t('الأصل','Original')}</button></div>`);
+  if (STATE.tools.speed > 0) {
+    out.push(`<div class="tool-hud g-card"><span>${t('سرعة الفيديو','Video')}</span><div style="display:flex;gap:4px;">${[0.75,1,1.5,2].map(v=>`<button class="hud-btn ${STATE.tools.speed===v?'active':''}" onclick="STATE.tools.speed=${v};renderHuds();">${v}×</button>`).join('')}<button class="hud-btn" onclick="toggleTool('speed')">✕</button></div></div>`);
+  }
+  if (STATE.tools.autoscroll) out.push(`<div class="tool-hud g-card"><span>${t('تمرير تلقائي يعمل','Auto-scroll running')}</span><button class="hud-btn active" onclick="toggleTool('autoscroll')">${t('إيقاف','Pause')}</button></div>`);
+  if (STATE.tools.speak) out.push(`<div class="tool-hud g-card"><span style="display:flex;align-items:center;"><span class="eq"><i></i><i></i><i></i></span>${t('قراءة صوتية نشطة','Reading aloud')}</span><button class="hud-btn" onclick="toggleTool('speak')">■</button></div>`);
+  if (STATE.tools.hide) out.push(`<div class="tool-hud g-card"><span>${t('اضغط على أي عنصر لإخفائه','Tap element to hide')}</span><button class="hud-btn active" onclick="toggleTool('hide')">${t('تم','Done')}</button></div>`);
+  if (STATE.tools.sniffer) out.push(`<div class="tool-hud g-card"><span>${t('تم رصد ملفين وسائط','2 media streams found')}</span><button class="hud-btn" onclick="toast('${t('تم النسخ','Copied')}')">↓</button></div>`);
+  st.innerHTML = out.join('');
+}
+
+function render() {
+  const tab = activeTab();
+  const isHome = !tab || tab.url === 'nexo://home';
+  // Hide top address bar when on Home page (user request from Screenshot 3!)
+  document.getElementById('topbarWrap').classList.toggle('hidden-on-home', isHome);
+
+  document.getElementById('btnReload').innerHTML = ic('nx_reload');
+  document.getElementById('btnTopSettings').innerHTML = ic('nx_settings');
+  document.getElementById('lockIcon').innerHTML = ic('nx_lock');
+  document.getElementById('addrText').textContent = isHome ? '' : tab.url.replace(/^https?:\/\//,'');
+  document.getElementById('sIcon').innerHTML = ic('nx_search');
+
+  document.getElementById('bMenu').innerHTML = ic('nx_menu');
+  document.getElementById('bHome').innerHTML = ic('nx_home');
+  document.getElementById('bBack').innerHTML = ic(STATE.lang === 'ar' ? 'nx_forward' : 'nx_back');
+  document.getElementById('bForward').innerHTML = ic(STATE.lang === 'ar' ? 'nx_back' : 'nx_forward');
+  document.getElementById('bHome').classList.toggle('active', isHome);
+  document.getElementById('bBack').classList.toggle('disabled', !tab || tab.hIndex <= 0);
+  document.getElementById('bForward').classList.toggle('disabled', !tab || tab.hIndex >= tab.history.length - 1);
+  document.getElementById('tabCount').textContent = STATE.tabs.filter(x => !x.private).length || 0;
+  document.getElementById('tintOverlay').classList.toggle('on', STATE.tools.night);
+
+  const th = effectiveTheme();
+  const mount = document.getElementById('pageMount');
+  if (!tab) {
+    mount.innerHTML = `<div class="home">
+      <div class="home-logo"><iframe id="homeGlowFrame" src="assets/logo/nexo_logo_home.html?theme=${th}"></iframe></div>
+      <div style="color:var(--dim);font-size:13px;margin-bottom:16px;">${t('لا توجد تبويبات مفتوحة','No open tabs')}</div>
+      <button class="btn-primary" onclick="newTab()">+ ${t('تبويب جديد','New Tab')}</button>
+    </div>`;
+  } else if (isHome) {
+    const mini = STATE.home.showStatus
+      ? `<div class="home-top-mini">
+          <div class="status-pill g-card"><span class="dot-live"></span><span>${STATE.tools.adblock ? t('حماية مفعّلة','Shield On') : 'NEXO WEB'}</span></div>
+          <button class="icon-btn g-card" style="border:1px solid var(--line);" onclick="openSettings()">${ic('nx_settings')}</button>
+         </div>`
+      : '';
+    const logo = STATE.home.showLogo
+      ? `<div class="home-logo"><iframe id="homeGlowFrame" src="assets/logo/nexo_logo_home.html?theme=${th}"></iframe></div>`
+      : '';
+    const srch = STATE.home.showSearch
+      ? `<div class="home-search-box">
+          <form class="home-search-input-row g-card ${STATE.home.roundSearch?'':'rect'}" onsubmit="return submitInlineHomeSearch(event)" autocomplete="off">
+            <span style="color:var(--accent);display:flex;flex-shrink:0;">${ic('nx_search')}</span>
+            <input id="homeSearchInput" type="text" inputmode="search" enterkeyhint="go" placeholder="${t('ابحث أو أدخل عنوان موقع...','Search or enter URL...')}" oninput="onHomeSearchInput(this.value)" onfocus="onHomeSearchInput(this.value)" onblur="setTimeout(()=>{const s=document.getElementById('inlineSugs');if(s)s.classList.remove('show');},160)" />
+            <button type="button" class="big-x-btn" id="homeClearBtn" style="display:none;" onclick="const i=document.getElementById('homeSearchInput');i.value='';onHomeSearchInput('');i.focus();">✕</button>
+          </form>
+          <div class="inline-sugs g-panel" id="inlineSugs"></div>
+         </div>`
+      : '';
+    const favs = STATE.home.showFavs
+      ? `<div class="fav-grid">${STATE.favorites.map(f => `
+          <button class="fav-btn" onclick="openUrl('${f.url}','${f.name}')">
+            <span class="fav-tile g-card">${f.name[0]}</span>
+            <small>${f.name}</small>
+          </button>`).join('')}</div>`
+      : '';
+    mount.innerHTML = `<div class="home">${mini}${logo}${srch}${favs}</div>`;
+  } else {
+    mount.innerHTML = `<div class="webpage ${STATE.tools.reader?'reader-mode':''}">
+      <div class="wp-card g-card">
+        <div class="wp-kicker">${tab.url.startsWith('https')?'HTTPS · SECURE':'LOCAL'}</div>
+        <h1>${STATE.tools.translate ? t('نظام تصميم نيكسو بالزجاج السائل','Nexo Liquid Glass Design System') : tab.title}</h1>
+        <div style="font-size:12px;color:var(--dim);direction:ltr;text-align:start;">${tab.url}</div>
+      </div>
+      <div class="wp-card g-card">
+        <p>${t('تم اعتماد نمط الزجاج السائل (Liquid Glass) كواجهة افتراضية مع حركة ناعمة 60fps بدون تقطيع، وإخفاء شريط العنوان العلوي تلقائياً في الصفحة الرئيسية لمنع التكرار.', 'Liquid Glass is now the default interface with GPU-composited 60fps motion and automatic top address bar hiding on the Home screen.')}</p>
+      </div>
+      <div class="wp-card g-card">
+        <p>${t('افتح الإعدادات الكاملة لتجربة 10 خطوط عربية و10 خطوط إنجليزية، والتبديل بين ثيم الليل والنهار والتلقائي حسب الجهاز، ورفع خلفية صورة أو فيديو بالوضع الطولي أو العرضي.', 'Open full-screen Settings to explore 10 Arabic and 10 English fonts, switch between Night, Day, and Auto themes, and upload a custom image or video wallpaper.')}</p>
+      </div>
+    </div>`;
+  }
+  renderHuds();
+}
+
+/* === Draggable & Swipeable Quick Tools Sheet === */
+function renderToolsPages() {} // implemented in the integration script
+function setToolsPage() {}
+function openToolsSheet() {
+  renderToolsPages();
+  const sheet = document.getElementById('toolsSheet');
+  sheet.style.transform = '';
+  sheet.classList.remove('expanded');
+  document.getElementById('toolsBackdrop').classList.add('open');
+}
+function closeToolsSheet() {
+  const sheet = document.getElementById('toolsSheet');
+  sheet.style.transform = '';
+  sheet.classList.remove('expanded');
+  document.getElementById('toolsBackdrop').classList.remove('open');
+}
+
+// Drag up/down to expand or dismiss the Quick Tools drawer
+(function initSheetDrag() {
+  const zone = document.getElementById('dragZone');
+  const sheet = document.getElementById('toolsSheet');
+  let startY = 0, dy = 0, active = false;
+  zone.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    active = true; startY = e.clientY; dy = 0;
+    sheet.classList.add('dragging');
+    zone.setPointerCapture(e.pointerId);
+  });
+  zone.addEventListener('pointermove', (e) => {
+    if (!active) return;
+    dy = e.clientY - startY;
+    if (dy > 0) sheet.style.transform = `translateY(${dy}px)`;
+    else sheet.style.transform = `translateY(${Math.max(-90, dy * 0.45)}px)`;
+  });
+  const end = () => {
+    if (!active) return;
+    active = false;
+    sheet.classList.remove('dragging');
+    sheet.style.transform = '';
+    if (dy > 95) closeToolsSheet();
+    else if (dy < -55) sheet.classList.add('expanded');
+    else if (dy > 35 && sheet.classList.contains('expanded')) sheet.classList.remove('expanded');
+  };
+  zone.addEventListener('pointerup', end);
+  zone.addEventListener('pointercancel', end);
+})();
+
+function toggleTool(k) {
+  if (k === 'speed') STATE.tools.speed = STATE.tools.speed > 0 ? 0 : 1.5;
+  else STATE.tools[k] = !STATE.tools[k];
+  if (k === 'autoscroll') {
+    cancelAnimationFrame(STATE.autoScrollRaf);
+    if (STATE.tools.autoscroll) {
+      const vp = document.getElementById('viewport');
+      const step = () => {
+        if (!STATE.tools.autoscroll) return;
+        vp.scrollTop += 1.25;
+        STATE.autoScrollRaf = requestAnimationFrame(step);
+      };
+      STATE.autoScrollRaf = requestAnimationFrame(step);
+    }
+  }
+  render();
+  renderToolsPages();
+}
+function runTool(k) {
+  if (k === 'settings' || k === 'appearance') { closeToolsSheet(); openSettings(k === 'appearance' ? 'appearance' : 'general'); return; }
+  if (k === 'screenshot') { closeToolsSheet(); const fl = document.getElementById('shutter'); fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); toast(t('تم التقاط لقطة الشاشة','Screenshot saved')); return; }
+  if (k === 'clear') { closeToolsSheet(); toast(t('تم مسح البيانات المؤقتة','Cache cleared')); return; }
+  if (k === 'bookmarks' || k === 'history') { closeToolsSheet(); toast(t('تم الفتح','Opened')); return; }
+  toggleTool(k);
+}
+
+/* === Redesigned Tabs Switcher === */
+function openTabs() { document.getElementById('tabsOverlay').classList.add('open'); renderTabs(); }
+function closeTabs() { document.getElementById('tabsOverlay').classList.remove('open'); }
+function setTabScope(s) { STATE.tabScope = s; renderTabs(); }
+function setTabView(v) { STATE.tabView = v; renderTabs(); }
+function newTab() {
+  const id = STATE.nextTabId++;
+  STATE.tabs.push({ id, title: t('الرئيسية','Nexo Home'), url: 'nexo://home', private: STATE.tabScope === 'private', history: ['nexo://home'], hIndex: 0 });
+  STATE.activeTabId = id;
+  closeTabs(); render();
+}
+function closeTab(id, ev) {
+  ev.stopPropagation();
+  STATE.tabs = STATE.tabs.filter(x => x.id !== id);
+  if (STATE.activeTabId === id) STATE.activeTabId = STATE.tabs.length ? STATE.tabs[STATE.tabs.length - 1].id : null;
+  renderTabs(); render();
+}
+function clearAllTabs() {
+  const priv = STATE.tabScope === 'private';
+  STATE.tabs = STATE.tabs.filter(x => x.private !== priv);
+  STATE.activeTabId = STATE.tabs.length ? STATE.tabs[0].id : null;
+  renderTabs(); render();
+}
+function renderTabs() {
+  document.getElementById('scopeNormal').textContent = t('عادي','Normal');
+  document.getElementById('scopePrivate').textContent = t('خاص','Private');
+  document.getElementById('scopeNormal').classList.toggle('active', STATE.tabScope === 'normal');
+  document.getElementById('scopePrivate').classList.toggle('active', STATE.tabScope === 'private');
+  document.getElementById('viewGrid').classList.toggle('active', STATE.tabView === 'grid');
+  document.getElementById('viewStrip').classList.toggle('active', STATE.tabView === 'strip');
+  document.getElementById('btnClearTabs').textContent = t('إغلاق الكل','Close All');
+  document.getElementById('lblNewTab').textContent = t('تبويب جديد','New Tab');
+
+  const list = STATE.tabs.filter(x => x.private === (STATE.tabScope === 'private'));
+  const body = document.getElementById('tabsBody');
+  if (!list.length) {
+    body.innerHTML = `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--dim);">
+      <div style="width:190px;aspect-ratio:1220/440;"><iframe style="width:100%;height:100%;border:0;background:transparent;" src="assets/logo/nexo_logo_home.html?theme=${effectiveTheme()}"></iframe></div>
+      <div style="font-size:13px;">${t('لا توجد تبويبات هنا','No tabs open here')}</div>
+    </div>`;
+    return;
+  }
+  if (STATE.tabView === 'grid') {
+    body.innerHTML = `<div class="tabs-grid">${list.map(tab => {
+      const dom = tab.url === 'nexo://home' ? 'nexo://home' : tab.url.replace(/^https?:\/\//,'').split('/')[0];
+      const cur = tab.id === STATE.activeTabId;
+      return `<div class="t-card g-card ${cur?'current':''}" onclick="STATE.activeTabId=${tab.id};closeTabs();render();">
+        <div class="t-card-head">
+          <span class="t-fav">${tab.url==='nexo://home'?'N':dom[0].toUpperCase()}</span>
+          <span class="t-title">${tab.title}</span>
+          <button class="t-close" onclick="closeTab(${tab.id},event)">✕</button>
+        </div>
+        <div class="t-shot">
+          <div class="t-chrome">
+            <span class="t-dots"><i></i><i></i><i></i></span>
+            <span class="t-domain">${dom}</span>
+          </div>
+          <div class="t-mini-lines"><b></b><s></s><u></u></div>
+          ${cur ? `<span class="t-active-badge">${t('نشط','ACTIVE')}</span>` : ''}
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  } else {
+    body.innerHTML = `<div class="tabs-strip">${list.map(tab => {
+      const dom = tab.url === 'nexo://home' ? 'nexo://home' : tab.url.replace(/^https?:\/\//,'').split('/')[0];
+      const cur = tab.id === STATE.activeTabId;
+      return `<div class="t-card g-card ${cur?'current':''}" style="flex-direction:row;align-items:center;padding:12px;gap:12px;" onclick="STATE.activeTabId=${tab.id};closeTabs();render();">
+        <span class="t-fav" style="width:36px;height:36px;border-radius:12px;font-size:14px;">${tab.url==='nexo://home'?'N':dom[0].toUpperCase()}</span>
+        <div style="flex:1;min-width:0;">
+          <div class="t-title" style="font-size:13.5px;">${tab.title}</div>
+          <div style="font-size:11px;color:var(--dim);direction:ltr;text-align:start;">${tab.url}</div>
+        </div>
+        <button class="t-close" onclick="closeTab(${tab.id},event)">✕</button>
+      </div>`;
+    }).join('')}</div>`;
+  }
+}
+
+/* === Full-Screen Settings & Customize Studio === */
+function openSettings(tab) {
+  STATE.settingsTab = tab || 'menu';
+  document.getElementById('settingsPage').classList.add('open');
+  renderSettings();
+}
+function closeSettings() { document.getElementById('settingsPage').classList.remove('open'); }
+function renderSettings() {
+  document.getElementById('spTitle').textContent = t('الإعدادات والتخصيص','Settings & Customize');
+  const navItems = [
+    ['appearance', t('المظهر والستايل','Appearance')],
+    ['wallpaper', t('الخلفية (صورة/فيديو)','Wallpaper')],
+    ['fonts', t('اللغة والخطوط','Language & Fonts')],
+    ['home', t('الصفحة الرئيسية','Home Layout')],
+    ['general', t('عام والخصوصية','Privacy & System')],
+  ];
+  document.getElementById('spNav').innerHTML = navItems.map(([id, lbl]) =>
+    `<button class="sp-chip ${STATE.settingsTab===id?'active':''}" onclick="STATE.settingsTab='${id}';renderSettings();">${lbl}</button>`
+  ).join('');
+
+  const b = document.getElementById('spBody');
+  if (STATE.settingsTab === 'appearance') {
+    b.innerHTML = `
+      <div class="sec-label">${t('الثيم (نهار / ليل / تلقائي)','Theme Mode')}</div>
+      <div class="theme-cards">
+        <button class="theme-card g-card ${STATE.themeMode==='light'?'active':''}" onclick="STATE.themeMode='light';applyAppearance();render();renderSettings();"><span>☀</span><span>${t('النهار','Day')}</span></button>
+        <button class="theme-card g-card ${STATE.themeMode==='dark'?'active':''}" onclick="STATE.themeMode='dark';applyAppearance();render();renderSettings();"><span>☾</span><span>${t('الليل','Night')}</span></button>
+        <button class="theme-card g-card ${STATE.themeMode==='auto'?'active':''}" onclick="STATE.themeMode='auto';applyAppearance();render();renderSettings();"><span>◐</span><span>${t('تلقائي','Auto')}</span><small>${sysDarkMQ.matches ? t('الآن: ليلي','Now: dark') : t('الآن: نهاري','Now: light')}</small></button>
+      </div>
+      <div class="sec-label">${t('نمط الواجهة','Interface Style')}</div>
+      <div class="s-row g-card" style="cursor:pointer;" onclick="STATE.visualStyle='liquid_glass';applyAppearance();renderSettings();">
+        <div><div class="lbl">${t('زجاجي سائل (أساسي)','Liquid Glass (Default)')}</div><div class="sub">${t('عمق شفاف هادئ ولمعة حافة راقية','Subtle translucent depth with specular rim')}</div></div>
+        <span style="color:var(--accent);font-weight:800;">${STATE.visualStyle==='liquid_glass'?'●':'○'}</span>
+      </div>
+      <div class="s-row g-card" style="cursor:pointer;" onclick="STATE.visualStyle='classic';applyAppearance();renderSettings();">
+        <div><div class="lbl">${t('كلاسيكي','Classic Flat')}</div><div class="sub">${t('أسطح صلبة وحدود دقيقة','Crisp solid surfaces with hairline borders')}</div></div>
+        <span style="color:var(--accent);font-weight:800;">${STATE.visualStyle==='classic'?'●':'○'}</span>
+      </div>
+      <div class="sec-label">${t('اللون المميز (10%)','Accent Color (10%)')}</div>
+      <div class="s-row g-card">
+        <div class="accent-dots">${ACCENTS.map(a => `<button class="a-dot ${STATE.accent===a.id?'active':''}" title="${t(a.nameAr,a.nameEn)}" style="background:${effectiveTheme()==='light'?a.light:a.dark};" onclick="STATE.accent='${a.id}';applyAppearance();renderSettings();"></button>`).join('')}</div>
+      </div>`;
+  } else if (STATE.settingsTab === 'wallpaper') {
+    b.innerHTML = `
+      <div class="sec-label">${t('رفع خلفية مخصصة','Custom Background Upload')}</div>
+      <button type="button" class="upload-box g-card" style="width:100%;cursor:pointer;font-family:inherit;color:var(--text);" onclick="if(window.NexoNative&&NexoNative.pickWallpaper){NexoNative.pickWallpaper();}else{document.getElementById('wpFileFallback').click();}">
+        <div style="font-size:22px;">＋</div>
+        <div style="font-size:13.5px;font-weight:700;">${t('اضغط لاختيار صورة أو فيديو','Tap to pick Image or Video')}</div>
+        <div style="font-size:11px;color:var(--dim);">${t('يُحفظ دائماً في الجهاز — JPG / PNG / WebP / MP4','Saved permanently offline — JPG, PNG, WebP, MP4')}</div>
+      </button>
+      <input id="wpFileFallback" type="file" accept="image/*,video/*" style="display:none;" onchange="handleBgUpload(this)" />
+      ${STATE.bgUrl ? `<button class="btn-ghost" onclick="if(window.NexoNative&&NexoNative.clearWallpaper){NexoNative.clearWallpaper();}clearBgMedia();">${t('إزالة الخلفية المخصصة','Remove Custom Background')}</button>` : ''}
+      <div class="sec-label">${t('تدوير الصورة / الفيديو','Rotation')} (${STATE.bgRotate}°)</div>
+      <div class="theme-cards" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+        ${[-90,0,90,180].map(deg=>`<button class="theme-card g-card ${STATE.bgRotate===deg?'active':''}" style="padding:10px 4px;" onclick="STATE.bgRotate=${deg};applyBgMedia();if(window._nxUpdateWpPreview)window._nxUpdateWpPreview();savePrefsV7();renderSettings();">${deg}°</button>`).join('')}
+      </div>
+      <div class="sec-label">${t('تكبير وقص لملء الشاشة','Zoom / Crop')} (${STATE.bgZoom.toFixed(2)}×)</div>
+      <div class="s-row g-card"><input class="range-input" type="range" min="1" max="2.4" step="0.05" value="${STATE.bgZoom}" oninput="STATE.bgZoom=parseFloat(this.value);applyBgMedia();if(window._nxUpdateWpPreview)window._nxUpdateWpPreview();savePrefsV7();" /></div>
+      <div class="sec-label">${t('موضع أفقي / عمودي','Crop Position (X / Y)')}</div>
+      <div class="s-row g-card" style="flex-direction:column;gap:8px;">
+        <input class="range-input" type="range" min="0" max="100" step="1" value="${STATE.bgPosX}" oninput="STATE.bgPosX=parseInt(this.value);applyBgMedia();if(window._nxUpdateWpPreview)window._nxUpdateWpPreview();savePrefsV7();" />
+        <input class="range-input" type="range" min="0" max="100" step="1" value="${STATE.bgPosY}" oninput="STATE.bgPosY=parseInt(this.value);applyBgMedia();if(window._nxUpdateWpPreview)window._nxUpdateWpPreview();savePrefsV7();" />
+      </div>
+      <div class="sec-label">${t('تمويه الخلفية','Blur')} (${STATE.bgBlur}px)</div>
+      <div class="s-row g-card"><input class="range-input" type="range" min="0" max="20" step="1" value="${STATE.bgBlur}" oninput="STATE.bgBlur=parseInt(this.value);applyBgMedia();if(window._nxUpdateWpPreview)window._nxUpdateWpPreview();savePrefsV7();" /></div>
+      <div class="sec-label">${t('تعتيم الخلفية للوضوح','Scrim Darkness')} (${Math.round(STATE.bgDim*100)}%)</div>
+      <div class="s-row g-card"><input class="range-input" type="range" min="0" max="0.85" step="0.05" value="${STATE.bgDim}" oninput="STATE.bgDim=parseFloat(this.value);applyAppearance();if(window._nxUpdateWpPreview)window._nxUpdateWpPreview();" /></div>
+      <button class="btn-ghost" onclick="STATE.bgRotate=0;STATE.bgZoom=1;STATE.bgPosX=50;STATE.bgPosY=50;STATE.bgBlur=0;STATE.bgDim=0.35;applyAppearance();renderSettings();">${t('إعادة ضبط المحاذاة','Reset Transform')}</button>`;
+  } else if (STATE.settingsTab === 'fonts') {
+    b.innerHTML = `
+      <div class="sec-label">${t('لغة الواجهة','Interface Language')}</div>
+      <div class="theme-cards" style="grid-template-columns:repeat(2,1fr);">
+        <button class="theme-card g-card ${STATE.lang==='ar'?'active':''}" onclick="STATE.lang='ar';applyAppearance();render();renderSettings();">العربية (RTL)</button>
+        <button class="theme-card g-card ${STATE.lang==='en'?'active':''}" onclick="STATE.lang='en';applyAppearance();render();renderSettings();">English (LTR)</button>
+      </div>
+      <div class="sec-label">${t('خطوط عربية (10 خطوط)','Arabic Fonts (10)')}</div>
+      <div class="font-grid">${AR_FONTS.map(f => `
+        <button class="font-card g-card ${STATE.arFont===f.name?'active':''}" onclick="STATE.arFont='${f.name}';applyAppearance();renderSettings();">
+          <span class="fn" style="font-family:${f.fam};">${f.name}</span>
+          <span class="ft">${f.tag}</span>
+        </button>`).join('')}</div>
+      <div class="sec-label">${t('خطوط إنجليزية (10 خطوط)','English Fonts (10)')}</div>
+      <div class="font-grid">${EN_FONTS.map(f => `
+        <button class="font-card g-card ${STATE.enFont===f.name?'active':''}" onclick="STATE.enFont='${f.name}';applyAppearance();renderSettings();">
+          <span class="fn" style="font-family:${f.fam};">${f.name}</span>
+          <span class="ft">${f.tag}</span>
+        </button>`).join('')}</div>`;
+  } else if (STATE.settingsTab === 'home') {
+    const items = [
+      ['showStatus', t('شارة الحالة العلوية','Top status pill')],
+      ['showLogo', t('الشعار اللامع المتحرك','Shimmering HTML logo')],
+      ['showSearch', t('شريط البحث الرئيسي','Home search bar')],
+      ['showFavs', t('شبكة المواقع المفضلة','Favorites grid')],
+      ['roundSearch', t('حواف دائرية للبحث','Pill-shaped search')],
+    ];
+    b.innerHTML = items.map(([k,l]) => `
+      <div class="s-row g-card"><div class="lbl">${l}</div>
+        <button class="switch ${STATE.home[k]?'on':''}" onclick="STATE.home.${k}=!STATE.home.${k};savePrefsV7();render();renderSettings();"><i></i></button>
+      </div>`).join('');
+  } else {
+    b.innerHTML = `
+      <div class="s-row g-card"><div><div class="lbl">${t('مانع الإعلانات والتتبع','Ad & Tracker Shield')}</div><div class="sub">${t('حماية نشطة افتراضياً','Fast native-grade blocking')}</div></div><button class="switch ${STATE.tools.adblock?'on':''}" onclick="toggleTool('adblock');renderSettings();"><i></i></button></div>
+      <div class="s-row g-card"><div><div class="lbl">${t('إعادة عرض شعار الدخول','Replay Launch Animation')}</div><div class="sub">nexo_logo_splash.html</div></div><button class="sp-chip active" onclick="closeSettings();replaySplash();">${t('تشغيل','Play')}</button></div>
+      <div class="s-row g-card"><div><div class="lbl">${t('مسح البيانات المؤقتة','Clear Cache & Cookies')}</div><div class="sub">${t('تحرير الذاكرة فوراً','Free storage instantly')}</div></div><button class="btn-ghost" style="height:34px;padding:0 12px;" onclick="toast('${t('تم المسح','Cleared')}')">${t('مسح','Clear')}</button></div>`;
+  }
+}
+
+/* === Search Overlay === */
+function openSearch() {
+  document.getElementById('searchOverlay').classList.add('open');
+  // Cancel label intentionally removed; enlarged X button handles clear/close
+  const inp = document.getElementById('searchInput');
+  const tab = activeTab();
+  inp.value = tab && tab.url !== 'nexo://home' ? tab.url : '';
+  inp.placeholder = t('ابحث أو اكتب رابطاً...','Search or enter URL...');
+  renderEngines(); renderSuggestions(inp.value);
+  setTimeout(() => inp.focus(), 60);
+}
+function closeSearch() { document.getElementById('searchOverlay').classList.remove('open'); }
+function renderEngines() {
+  document.getElementById('engineStrip').innerHTML = ['DuckDuckGo','Google','Brave','Wikipedia'].map(e =>
+    `<button class="sp-chip ${STATE.searchEngine===e?'active':''}" onclick="STATE.searchEngine='${e}';renderEngines();">${e}</button>`
+  ).join('');
+}
+function renderSuggestions(q) {
+  const list = [
+    { label: 'Nexo Design System', url: 'https://nexo.dev/design' },
+    { label: 'GitHub', url: 'https://github.com' },
+    { label: 'Wikipedia', url: 'https://ar.wikipedia.org' },
+  ];
+  if (q && q.trim()) list.unshift({ label: `${STATE.searchEngine}: ${q.trim()}`, url: `https://duckduckgo.com/?q=${encodeURIComponent(q.trim())}` });
+  document.getElementById('sugList').innerHTML = list.map(it =>
+    `<button class="sug-item" onclick="closeSearch();openUrl('${it.url}','${it.label.replace(/'/g,'')}')"><span>${it.label}</span><span style="font-size:11px;color:var(--dim);direction:ltr;">${it.url.replace(/^https?:\/\//,'').slice(0,24)}</span></button>`
+  ).join('');
+}
+document.getElementById('searchInput').addEventListener('input', e => renderSuggestions(e.target.value));
+
+function onHomeSearchInput(val) {
+  const clr = document.getElementById('homeClearBtn');
+  if (clr) clr.style.display = val ? 'flex' : 'none';
+  const box = document.getElementById('inlineSugs');
+  if (!box) return;
+  const q = (val || '').trim();
+  const list = [
+    { label: 'Nexo Design System', url: 'https://nexo.dev/design' },
+    { label: 'GitHub', url: 'https://github.com' },
+    { label: 'DuckDuckGo', url: 'https://duckduckgo.com' },
+  ];
+  if (q) list.unshift({ label: `${STATE.searchEngine}: ${q}`, url: `https://duckduckgo.com/?q=${encodeURIComponent(q)}` });
+  box.innerHTML = list.slice(0, 4).map(it =>
+    `<button type="button" class="sug-item" style="padding:10px 12px;" onmousedown="openUrl('${it.url}','${it.label.replace(/'/g,'')}')"><span>${it.label}</span><span style="font-size:10.5px;color:var(--dim);direction:ltr;">${it.url.replace(/^https?:\/\//,'').slice(0,22)}</span></button>`
+  ).join('');
+  box.classList.toggle('show', q.length > 0);
+}
+function submitInlineHomeSearch(ev) {
+  ev.preventDefault();
+  const inp = document.getElementById('homeSearchInput');
+  const v = (inp ? inp.value : '').trim();
+  if (!v) return false;
+  const url = /^https?:\/\//i.test(v) ? v : (/^[^\s\/]+\.[a-z]{2,}/i.test(v) ? 'https://' + v : `https://duckduckgo.com/?q=${encodeURIComponent(v)}`);
+  openUrl(url, v);
+  return false;
+}
+
+function submitSearch() {
+  const v = document.getElementById('searchInput').value.trim();
+  if (!v) return;
+  closeSearch();
+  const url = /^https?:\/\//i.test(v) ? v : (/^[^\s\/]+\.[a-z]{2,}/i.test(v) ? 'https://' + v : `https://duckduckgo.com/?q=${encodeURIComponent(v)}`);
+  openUrl(url, v);
+}
+
+window.NexoUI = {
+  state: STATE,
+  openUrl, goHome, newTab, closeTab, openTabs, closeTabs,
+  openSettings, closeSettings, openToolsSheet, closeToolsSheet,
+  applyAppearance, render, toast, replaySplash
+};
+applyAppearance(); // first render happens in the integration script below
+setTimeout(hideSplash, 2600);
+</script>
+
+
+<script id="nexo-core-integration">
+(function(){
+  const HAS_NATIVE = () => !!(window.NexoNative);
+
+  // 46 UNIQUE, crisp inline SVG icons (zero duplicates across ALL tools!)
+  Object.assign(SVG, {
+    nx_shield:      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V6z"/></svg>',
+    nx_reader:      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 5h16M4 10h16M4 15h11M4 19h8"/></svg>',
+    nx_night:       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>',
+    nx_desktop:     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
+    nx_translate:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m5 8 6 6M4 14l6-6 2-3M2 5h12M7 2h1m14 20-5-10-5 10m1.5-3h7"/></svg>',
+    nx_speak:       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>',
+    nx_find:        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>',
+    nx_camera:      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13.5" r="3.5"/></svg>',
+    nx_offline:     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M17.5 19H7a4 4 0 0 1-.8-7.9A5.5 5.5 0 0 1 17 9a4 4 0 0 1 .5 10z"/><path d="m12 11 0 6m-2.5-2.5L12 17l2.5-2.5"/></svg>',
+    nx_print:       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9V4h12v5M6 18H4v-7h16v7h-2"/><rect x="6" y="14" width="12" height="6"/></svg>',
+    nx_qr:          '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zm4 4h3v3h-3zm0-4h3"/></svg>',
+    nx_bookmarks:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>',
+    nx_bmark_add:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/><path d="M12 8v5M9.5 10.5h5"/></svg>',
+    nx_history:     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M12 7v5l3 2"/></svg>',
+    nx_downloads:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v11m0 0-4-4m4 4 4-4"/><path d="M5 19h14"/></svg>',
+    nx_share:       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.3 10.8 7.4-4.6M8.3 13.2l7.4 4.6"/></svg>',
+    nx_copy:        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+    nx_clipboard:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="4" width="12" height="16" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/></svg>',
+    nx_code:        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m8 8-5 4 5 4M16 8l5 4-5 4M13.5 5l-3 14"/></svg>',
+    nx_devtools:    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2-2z"/></svg>',
+    nx_media:       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z"/></svg>',
+    nx_netlog:      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h4l2.5-6 4 12 2.5-6H21"/></svg>',
+    nx_speed:       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 17a8.5 8.5 0 1 1 16 0"/><path d="m12 14 4-4"/></svg>',
+    nx_mute:        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6m0-6-5 6"/></svg>',
+    nx_scroll:      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16m0 0-4-4m4 4 4-4"/></svg>',
+    nx_sticky_off:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h12"/><path d="m16 14 5 5m0-5-5 5"/></svg>',
+    nx_allow_copy:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M4 12h7M14 14l2 2 4-4"/><rect x="3" y="3" width="18" height="18" rx="3"/></svg>',
+    nx_gray:        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>',
+    nx_warm:        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M4.5 4.5l1.8 1.8M17.7 17.7l1.8 1.8M2.5 12H5M19 12h2.5"/></svg>',
+    nx_clean_url:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 14a4 4 0 0 1 0-5.7l2.5-2.5a4 4 0 1 1 5.7 5.7L17 12.7"/><path d="M14 10a4 4 0 0 1 0 5.7L11.5 18.2a4 4 0 0 1-5.7-5.7L7 11.3"/></svg>',
+    nx_rotate:      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 9"/><path d="M20 4v5h-5"/><rect x="8" y="13" width="8" height="8" rx="1.5"/></svg>',
+    nx_fullscreen:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    nx_new_tab:     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>',
+    nx_incognito:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 12h18M6 12l2-6h8l2 6"/><circle cx="9" cy="16.5" r="2.5"/><circle cx="15" cy="16.5" r="2.5"/></svg>',
+    nx_reopen:      '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 1 1 0 12h-3"/></svg>',
+    nx_dup_tab:     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="7" width="13" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/></svg>',
+    nx_pin_home:    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 4l9 7v8a1 1 0 0 1-1 1h-4v-5H8v5H4a1 1 0 0 1-1-1z"/></svg>',
+    nx_clear:       '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    nx_offline_pg:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 3h9l4 4v14H6z"/><path d="M10 13h5M10 17h3"/></svg>',
+    nx_site_shield: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.4 8.5 8 9 4.6-.5 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg>',
+    nx_lock_cert:   '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2" fill="currentColor"/></svg>',
+    nx_keep_screen: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10 17h4M12 7v4"/></svg>',
+    nx_force_zoom:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M10.5 7.5v6M7.5 10.5h6M16 16l5 5"/></svg>',
+    nx_keep_alive:  '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4"/><circle cx="12" cy="12" r="4"/></svg>',
+    nx_info:        '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5h.01"/></svg>',
+    nx_bg_play:     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l11-2v12"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>',
+    nx_downloads_mgr:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0l-4-4m4 4l4-4"/><rect x="4" y="17" width="16" height="4" rx="2"/></svg>',
+    nx_auto_refresh:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 11-2.64-6.36"/><path d="M21 3v6h-6"/><path d="M12 8v4l2.5 1.5"/></svg>',
+    nx_zoom_in:     '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"/></svg>',
+    nx_zoom_out:    '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5M8 11h6"/></svg>',
+  });
+
+  // 46 real browser tools — EVERY tool has a UNIQUE icon!
+  const FULL_TOOLS = [
+    ['adblock',       'مانع الإعلانات',   'Ad Shield',       'nx_shield'],
+    ['keep_alive',    'إبقاء الصفحة حية', 'Keep Alive',      'nx_keep_alive'],
+    ['reader',        'وضع القراءة',      'Reader Mode',     'nx_reader'],
+    ['night',         'الوضع الليلي الذكي','Smart Dark',     'nx_night'],
+    ['desktop',       'سطح المكتب',       'Desktop Site',    'nx_desktop'],
+    ['translate',     'ترجمة الصفحة',     'Translate',       'nx_translate'],
+    ['speak',         'قراءة صوتية',      'Read Aloud',      'nx_speak'],
+    ['find',          'بحث في الصفحة',    'Find in Page',    'nx_find'],
+    ['screenshot',    'لقطة شاشة',        'Screenshot',      'nx_camera'],
+    ['save_archive',  'حفظ دون إنترنت',   'Save Offline',    'nx_offline'],
+    ['print',         'طباعة / PDF',      'Print / PDF',     'nx_print'],
+    ['qr_scan',       'مسح QR',           'Scan QR',         'nx_qr'],
+    ['bookmarks',     'المفضلة',          'Bookmarks',       'nx_bookmarks'],
+    ['bookmark_add',  'إضافة للمفضلة',    'Add Bookmark',    'nx_bmark_add'],
+    ['history',       'السجل',            'History',         'nx_history'],
+    ['downloads',     'التنزيلات',        'Downloads',       'nx_downloads'],
+    ['share',         'مشاركة',           'Share',           'nx_share'],
+    ['copy_url',      'نسخ الرابط',       'Copy URL',        'nx_copy'],
+    ['open_clipboard','فتح من الحافظة',   'Open Clipboard',  'nx_clipboard'],
+    ['source',        'مصدر الصفحة',      'View Source',     'nx_code'],
+    ['devtools',      'أدوات المطور',     'DevTools',        'nx_devtools'],
+    ['sniffer',       'صائد الوسائط',     'Media Sniffer',   'nx_media'],
+    ['netlog',        'سجل الشبكة',       'Network Log',     'nx_netlog'],
+    ['speed',         'سرعة 2x',          'Speed 2x',        'nx_speed'],
+    ['mute_media',    'كتم الوسائط',      'Mute Media',      'nx_mute'],
+    ['autoscroll',    'تمرير تلقائي',     'Auto-Scroll',     'nx_scroll'],
+    ['hide',          'حذف الثابت',       'Remove Sticky',   'nx_sticky_off'],
+    ['allow_copy',    'السماح بالنسخ',    'Allow Copy',      'nx_allow_copy'],
+    ['grayscale',     'رمادي',            'Grayscale',       'nx_gray'],
+    ['warm',          'فلتر دافئ',        'Warm Sepia',      'nx_warm'],
+    ['clean_url',     'تنظيف الرابط',     'Clean URL',       'nx_clean_url'],
+    ['rotate',        'تدوير الشاشة',     'Rotate',          'nx_rotate'],
+    ['fullscreen',    'ملء الشاشة',       'Fullscreen',      'nx_fullscreen'],
+    ['new_tab',       'تبويب جديد',       'New Tab',         'nx_new_tab'],
+    ['private_tab',   'تبويب خفي',        'Private Tab',     'nx_incognito'],
+    ['reopen_tab',    'إعادة فتح مغلق',   'Reopen Closed',   'nx_reopen'],
+    ['duplicate_tab', 'استنساخ التبويب',  'Duplicate Tab',   'nx_dup_tab'],
+    ['add_home',      'للشاشة الرئيسية',  'Pin to Home',     'nx_pin_home'],
+    ['clear',         'مسح البيانات',     'Clear Data',      'nx_clear'],
+    ['settings',      'الإعدادات',        'Settings',        'nx_settings'],
+    ['offline_pages', 'صفحات محفوظة',     'Saved Pages',     'nx_offline_pg'],
+    ['site_shield',   'درع هذا الموقع',   'Site Shield',     'nx_site_shield'],
+    ['ssl_info',      'شهادة الأمان',     'SSL Info',        'nx_lock_cert'],
+    ['keep_screen',   'إبقاء الشاشة',     'Keep Screen On',  'nx_keep_screen'],
+    ['bg_play',       'تشغيل بالخلفية',   'Background Play', 'nx_bg_play'],
+    ['auto_refresh',  'تحديث تلقائي',     'Auto Refresh',    'nx_auto_refresh'],
+    ['page_zoom_in',  'تكبير الصفحة',     'Zoom In',         'nx_zoom_in'],
+    ['page_zoom_out', 'تصغير الصفحة',     'Zoom Out',        'nx_zoom_out']
+  ];
+
+  FULL_TOOLS.forEach(([id, ar, en, icon]) => { TOOL_META[id] = { ar, en, icon }; });
+
+  const DEFAULT_ORDER = FULL_TOOLS.map(x => x[0]);
+  try {
+    const savedOrder = JSON.parse(localStorage.getItem('nx_tool_order_v6') || 'null');
+    if (Array.isArray(savedOrder) && savedOrder.length) {
+      const merged = savedOrder.filter(id => TOOL_META[id]);
+      DEFAULT_ORDER.forEach(id => { if (!merged.includes(id)) merged.push(id); });
+      STATE.toolOrder = merged;
+    } else {
+      STATE.toolOrder = DEFAULT_ORDER.slice();
+    }
+    STATE.hiddenTools = JSON.parse(localStorage.getItem('nx_hidden_tools') || '[]');
+  } catch(e) {
+    STATE.toolOrder = DEFAULT_ORDER.slice();
+    STATE.hiddenTools = [];
+  }
+
+  function saveToolPrefs() {
+    try {
+      localStorage.setItem('nx_tool_order_v6', JSON.stringify(STATE.toolOrder));
+      localStorage.setItem('nx_hidden_tools', JSON.stringify(STATE.hiddenTools));
+    } catch(e) {}
+  }
+
+  const ENGINE_LIST = [
+    { id: 'google',     name: 'Google',       badge: 'G',  tpl: 'https://www.google.com/search?q={q}' },
+    { id: 'duckduckgo', name: 'DuckDuckGo',   badge: 'D',  tpl: 'https://duckduckgo.com/?q={q}' },
+    { id: 'brave',      name: 'Brave Search', badge: 'B',  tpl: 'https://search.brave.com/search?q={q}' },
+    { id: 'bing',       name: 'Bing',         badge: 'Bi', tpl: 'https://www.bing.com/search?q={q}' },
+    { id: 'yandex',     name: 'Yandex',       badge: 'Y',  tpl: 'https://yandex.com/search/?text={q}' },
+    { id: 'startpage',  name: 'Startpage',    badge: 'S',  tpl: 'https://www.startpage.com/do/search?query={q}' },
+    { id: 'qwant',      name: 'Qwant',        badge: 'Q',  tpl: 'https://www.qwant.com/?q={q}' },
+  ];
+
+  // Clean real host helper (strips www. / m. / ar. / en. so YouTube shows Y, Wikipedia shows W)
+  function cleanHost(url) {
+    try {
+      const h = new URL(url).hostname.replace(/^(www|m|mobile|ar|en)\./i, '');
+      return h || url;
+    } catch(e) {
+      return String(url || '').replace(/^https?:\/\//i, '').replace(/^(www|m|mobile|ar|en)\./i, '').split('/')[0] || 'W';
+    }
+  }
+  function favServiceUrl(url) {
+    if (!url || !/^https?:\/\//i.test(url)) return '';
+    try {
+      const host = new URL(url).hostname;
+      return `https://www.google.com/s2/favicons?sz=128&domain=${encodeURIComponent(host)}`;
+    } catch(e) { return ''; }
+  }
+  function escapeHtml(s) {
+    return String(s || '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function escapeJsAttr(s) {
+    return escapeHtml(String(s || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\r\n]/g, ' '));
+  }
+  function safeMediaUrl(u) {
+    const s = String(u || '').trim();
+    if (!s) return '';
+    if (/^(https?:|file:|data:image\/|data:video\/|blob:)/i.test(s)) return s;
+    return '';
+  }
+
+  STATE.native = {
+    engineName: 'Android System WebView (Chromium)',
+    adBlockEnabled: true,
+    blockedCount: 0,
+    totalBlocked: 0,
+    adBlockRules: 34,
+    searchProvider: 'google',
+    startupMode: 'restore_window',
+    restoreMinutes: 35,
+    keepAlive: false,
+    keepAliveMode: 'off',
+    keepAliveMinutes: 30,
+    keepAliveSites: [],
+    textZoom: 100,
+    imagesEnabled: true,
+    jsEnabled: true,
+    desktopMode: false,
+    uaIndex: 0,
+    isSecure: false,
+    isPrivate: false,
+    activeIsHome: true,
+    canGoBack: false,
+    canGoForward: false,
+    isLoading: false,
+    progress: 0,
+    bookmarks: [],
+    history: []
+  };
+
+  function getEngineObj(id) {
+    return ENGINE_LIST.find(e => e.id === (id || STATE.native.searchProvider)) || ENGINE_LIST[0];
+  }
+  function resolveQueryUrl(q) {
+    const v = String(q || '').trim();
+    if (!v) return 'nexo://home';
+    if (/^https?:\/\//i.test(v) || v.startsWith('nexo://') || v.startsWith('about:') || v.startsWith('file://')) return v;
+    if (/^(localhost|\d{1,3}(\.\d{1,3}){3})(:\d+)?/i.test(v)) return 'http://' + v;
+    if (!/\s/.test(v) && /\.[a-z]{2,}/i.test(v)) return 'https://' + v;
+    return getEngineObj().tpl.replace('{q}', encodeURIComponent(v));
+  }
+
+  // Top-bar Search Engine Quick Switcher
+  window.toggleTopEngineMenu = function() {
+    const menu = document.getElementById('topEngineMenu');
+    if (!menu) return;
+    if (menu.classList.contains('open')) { menu.classList.remove('open'); syncOverlay(); return; }
+    menu.innerHTML = ENGINE_LIST.map(e =>
+      `<button class="eq-item ${STATE.native.searchProvider===e.id?'active':''}" onclick="window.selectSearchEngine('${e.id}')">
+        <span>${e.name}</span><span style="font-size:11px;opacity:.7;">${e.badge}</span>
+      </button>`
+    ).join('');
+    menu.classList.add('open');
+    syncOverlay();
+  };
+  window.selectSearchEngine = function(id) {
+    STATE.native.searchProvider = id;
+    STATE.searchEngine = getEngineObj(id).name;
+    const menu = document.getElementById('topEngineMenu');
+    if (menu) menu.classList.remove('open');
+    if (HAS_NATIVE()) window.NexoNative.setSearchProvider(id);
+    render();
+    syncOverlay();
+  };
+
+  // Safe activeTab helper
+  window.activeTab = function() {
+    if (!STATE.tabs || !STATE.tabs.length) {
+      STATE.tabs = [{ id: 1, title: t('الرئيسية','Nexo Home'), url: 'nexo://home', private: false, history: ['nexo://home'], hIndex: 0 }];
+      STATE.activeTabId = 1;
+    }
+    return STATE.tabs.find(x => x.id === STATE.activeTabId) || STATE.tabs[0];
+  };
+
+  // Navigation overrides
+  window.openUrl = function(url, title) {
+    const raw = String(url || '').trim();
+    if (!raw) return;
+    const resolved = resolveQueryUrl(raw);
+    const menu = document.getElementById('topEngineMenu');
+    if (menu) menu.classList.remove('open');
+    if (HAS_NATIVE()) {
+      const tab = window.activeTab();
+      tab.url = resolved;
+      tab.title = title || cleanHost(resolved);
+      STATE.native.activeIsHome = (resolved === 'nexo://home');
+      if (resolved === 'nexo://home') {
+        document.body.classList.remove('native-browsing');
+        window.NexoNative.goHome();
+      } else {
+        document.body.classList.add('native-browsing');
+        window.NexoNative.openUrl(raw, false);
+      }
+      render();
+      return;
+    }
+    const tab = window.activeTab();
+    tab.url = resolved;
+    tab.title = title || cleanHost(resolved);
+    render();
+  };
+
+  window.goHome = function() {
+    const menu = document.getElementById('topEngineMenu');
+    if (menu) menu.classList.remove('open');
+    STATE.native.activeIsHome = true;
+    if (HAS_NATIVE()) {
+      document.body.classList.remove('native-browsing');
+      window.NexoNative.goHome();
+    }
+    render();
+  };
+
+  window.refreshPage = function() {
+    if (HAS_NATIVE()) { window.NexoNative.reload(); return; }
+    toast(t('تم التحديث', 'Refreshed'));
+  };
+
+  window.navBack = function() {
+    if (HAS_NATIVE()) { window.NexoNative.goBack(); return; }
+  };
+
+  window.navForward = function() {
+    if (HAS_NATIVE()) { window.NexoNative.goForward(); return; }
+  };
+
+  window.submitInlineHomeSearch = function(ev) {
+    if (ev && ev.preventDefault) ev.preventDefault();
+    const inp = document.getElementById('homeSearchInput');
+    const v = (inp ? inp.value : '').trim();
+    if (!v) return false;
+    const s = document.getElementById('inlineSugs');
+    if (s) s.classList.remove('show');
+    if (HAS_NATIVE()) {
+      STATE.native.activeIsHome = false;
+      document.body.classList.add('native-browsing');
+      window.NexoNative.search(v);
+      return false;
+    }
+    window.openUrl(resolveQueryUrl(v), v);
+    return false;
+  };
+
+  window.submitSearch = function() {
+    const inp = document.getElementById('searchInput');
+    const v = (inp ? inp.value : '').trim();
+    if (!v) return;
+    closeSearch();
+    if (HAS_NATIVE()) {
+      STATE.native.activeIsHome = false;
+      document.body.classList.add('native-browsing');
+      window.NexoNative.search(v);
+      return;
+    }
+    window.openUrl(resolveQueryUrl(v), v);
+  };
+
+  // Real Live Search Suggestions (zero fake items!)
+  let _sugTimer = null;
+  function buildLocalMatches(q) {
+    const low = String(q || '').toLowerCase();
+    const items = [];
+    const seen = new Set();
+    const add = (label, url, badge) => {
+      const key = (url || label).toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      items.push({ label, url, badge });
+    };
+    const eng = getEngineObj();
+    if (q) add(q, resolveQueryUrl(q), eng.name);
+    (STATE.native.bookmarks || []).forEach(u => {
+      if (!low || u.toLowerCase().includes(low)) add(cleanHost(u), u, t('مفضلة','Fav'));
+    });
+    (STATE.native.history || []).forEach(u => {
+      if (!low || u.toLowerCase().includes(low)) add(cleanHost(u), u, t('سجل','Hist'));
+    });
+    if (!low) {
+      STATE.favorites.forEach(f => add(f.name, f.url, t('مفضلة','Fav')));
+    }
+    return items.slice(0, 7);
+  }
+  function renderSugContainer(box, items, isOverlay) {
+    if (!box) return;
+    if (!items.length) { box.innerHTML = ''; if (!isOverlay) box.classList.remove('show'); return; }
+    box.innerHTML = items.map(it => {
+      const safeU = escapeHtml(it.url);
+      const safeL = escapeHtml(it.label);
+      const fn = isOverlay ? 'closeSearch();' : '';
+      return `<button type="button" class="sug-item" style="padding:11px 12px;gap:10px;" onmousedown="${fn}openUrl('${escapeJsAttr(it.url)}','${escapeJsAttr(it.label)}')">
+        <span style="display:flex;align-items:center;gap:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
+          <span style="color:var(--accent);display:flex;flex-shrink:0;">${ic('nx_search')}</span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${safeL}</span>
+        </span>
+        <span style="font-size:10px;color:var(--dim);flex-shrink:0;padding:2px 7px;border-radius:999px;border:1px solid var(--line);">${escapeHtml(it.badge || '')}</span>
+      </button>`;
+    }).join('');
+    if (!isOverlay) box.classList.add('show');
+  }
+  window.onHomeSearchInput = function(val) {
+    const q = String(val || '').trim();
+    const clr = document.getElementById('homeClearBtn');
+    if (clr) clr.style.display = q ? 'flex' : 'none';
+    const box = document.getElementById('inlineSugs');
+    if (!q) { if (box) box.classList.remove('show'); return; }
+    renderSugContainer(box, buildLocalMatches(q), false);
+    clearTimeout(_sugTimer);
+    if (HAS_NATIVE()) {
+      _sugTimer = setTimeout(() => { try { window.NexoNative.fetchSuggestions(q, 'home'); } catch(e) {} }, 150);
+    }
+  };
+  window.renderSuggestions = function(val) {
+    const q = String(val || '').trim();
+    const box = document.getElementById('sugList');
+    renderSugContainer(box, buildLocalMatches(q), true);
+    clearTimeout(_sugTimer);
+    if (q && HAS_NATIVE()) {
+      _sugTimer = setTimeout(() => { try { window.NexoNative.fetchSuggestions(q, 'overlay'); } catch(e) {} }, 150);
+    }
+  };
+  window.renderEngines = function() {
+    const strip = document.getElementById('engineStrip');
+    if (!strip) return;
+    strip.innerHTML = ENGINE_LIST.map(e =>
+      `<button class="sp-chip ${STATE.native.searchProvider===e.id?'active':''}" onclick="window.selectSearchEngine('${e.id}');renderEngines();">${e.name}</button>`
+    ).join('');
+  };
+
+  // Tabs instant actions (optimistic UI updates = zero lag!)
+  window.newTab = function() {
+    if (HAS_NATIVE()) {
+      closeTabs();
+      STATE.native.activeIsHome = true;
+      document.body.classList.remove('native-browsing');
+      window.NexoNative.newTab(STATE.tabScope === 'private');
+      return;
+    }
+    const id = STATE.nextTabId++;
+    STATE.tabs.push({ id, title: t('الرئيسية','Nexo Home'), url: 'nexo://home', private: STATE.tabScope === 'private', history: ['nexo://home'], hIndex: 0 });
+    STATE.activeTabId = id;
+    closeTabs(); render();
+  };
+  window.selectTabById = function(id) {
+    if (HAS_NATIVE()) {
+      closeTabs();
+      window.NexoNative.selectTab(Number(id));
+      return;
+    }
+    STATE.activeTabId = id;
+    closeTabs(); render();
+  };
+  window.closeTab = function(id, ev) {
+    if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+    STATE.tabs = STATE.tabs.filter(x => x.id !== id);
+    renderTabs();
+    if (HAS_NATIVE()) { window.NexoNative.closeTab(Number(id)); }
+  };
+  window.clearAllTabs = function() {
+    const priv = STATE.tabScope === 'private';
+    STATE.tabs = STATE.tabs.filter(x => x.private !== priv);
+    renderTabs();
+    if (HAS_NATIVE()) { window.NexoNative.closeAllTabs(priv); }
+  };
+
+  // Real Tabs Switcher with real thumbnails, favicons & Keep-Alive badge
+  window.renderTabs = function() {
+    document.getElementById('scopeNormal').textContent = t('عادي','Normal');
+    document.getElementById('scopePrivate').textContent = t('خاص','Private');
+    document.getElementById('scopeNormal').classList.toggle('active', STATE.tabScope === 'normal');
+    document.getElementById('scopePrivate').classList.toggle('active', STATE.tabScope === 'private');
+    document.getElementById('viewGrid').classList.toggle('active', STATE.tabView === 'grid');
+    document.getElementById('viewStrip').classList.toggle('active', STATE.tabView === 'strip');
+    document.getElementById('viewGrid').textContent = t('شبكة','Grid');
+    document.getElementById('viewStrip').textContent = t('قائمة','Strip');
+    document.getElementById('btnClearTabs').textContent = t('إغلاق الكل','Close All');
+    document.getElementById('lblNewTab').textContent = t('تبويب جديد','New Tab');
+
+    const list = STATE.tabs.filter(x => x.private === (STATE.tabScope === 'private'));
+    const body = document.getElementById('tabsBody');
+    if (!list.length) {
+      body.innerHTML = `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:var(--dim);">
+        <div style="font-size:13px;">${t('لا توجد تبويبات هنا','No tabs open here')}</div>
+      </div>`;
+      return;
+    }
+    const favHtml = (tab) => {
+      const dom = cleanHost(tab.url);
+      const letter = tab.url === 'nexo://home' ? 'N' : (dom[0] || 'W').toUpperCase();
+      const src = tab.favicon || (tab.private ? '' : favServiceUrl(tab.url)); // no third-party lookup for private tabs
+      if (src) {
+        return `<img src="${escapeHtml(src)}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" /><span style="display:none;">${escapeHtml(letter)}</span>`;
+      }
+      return `<span>${escapeHtml(letter)}</span>`;
+    };
+    if (STATE.tabView === 'grid') {
+      body.innerHTML = `<div class="tabs-grid">${list.map(tab => {
+        const dom = tab.url === 'nexo://home' ? 'nexo://home' : cleanHost(tab.url);
+        const cur = tab.id === STATE.activeTabId;
+        const shotImg = tab.thumb ? `<img class="t-shot-img" src="${tab.thumb}" alt="" />` : '';
+        return `<div class="t-card g-card ${cur?'current':''}" onclick="selectTabById(${JSON.stringify(tab.id)})">
+          <div class="t-card-head">
+            <span class="t-fav">${favHtml(tab)}</span>
+            <span class="t-title">${escapeHtml(tab.title)}</span>
+            <button class="t-close" aria-label="${t('إغلاق التبويب','Close tab')}" onclick="closeTab(${JSON.stringify(tab.id)},event)">✕</button>
+          </div>
+          <div class="t-shot">
+            ${shotImg}
+            <div class="t-shot-overlay">
+              <div class="t-chrome">
+                <span class="t-dots"><i></i><i></i><i></i></span>
+                <span class="t-domain">${escapeHtml(dom)}</span>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;min-height:20px;">
+                ${tab.keepAlive ? `<span class="t-ka-badge">● ${t('حي','LIVE')}</span>` : '<span></span>'}
+                ${cur ? `<span class="t-active-badge" style="position:static;">${t('نشط','ACTIVE')}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        </div>`;
+      }).join('')}</div>`;
+    } else {
+      body.innerHTML = `<div class="tabs-strip">${list.map(tab => {
+        const dom = tab.url === 'nexo://home' ? 'nexo://home' : cleanHost(tab.url);
+        const cur = tab.id === STATE.activeTabId;
+        return `<div class="t-card g-card ${cur?'current':''}" style="flex-direction:row;align-items:center;padding:12px;gap:12px;" onclick="selectTabById(${JSON.stringify(tab.id)})">
+          <span class="t-fav" style="width:36px;height:36px;border-radius:12px;font-size:14px;">${favHtml(tab)}</span>
+          <div style="flex:1;min-width:0;">
+            <div class="t-title" style="font-size:13.5px;">${escapeHtml(tab.title)} ${tab.keepAlive ? '<span style="color:#10b981;font-size:10px;">● LIVE</span>' : ''}</div>
+            <div style="font-size:11px;color:var(--dim);direction:ltr;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(dom)}</div>
+          </div>
+          <button class="t-close" aria-label="${t('إغلاق التبويب','Close tab')}" onclick="closeTab(${JSON.stringify(tab.id)},event)">✕</button>
+        </div>`;
+      }).join('')}</div>`;
+    }
+  };
+
+  // Overlay coordination with native contentHolder
+  const syncOverlay = () => {
+    if (!HAS_NATIVE()) return;
+    const anyModal =
+      document.getElementById('tabsOverlay').classList.contains('open') ||
+      document.getElementById('settingsPage').classList.contains('open') ||
+      document.getElementById('toolsBackdrop').classList.contains('open') ||
+      document.getElementById('searchOverlay').classList.contains('open') ||
+      document.getElementById('topEngineMenu').classList.contains('open');
+    const isHome = !!STATE.native.activeIsHome;
+    const open = id => document.getElementById(id).classList.contains('open');
+    const overPage = !isHome && (open('toolsBackdrop') || open('topEngineMenu')) &&
+      !['tabsOverlay', 'settingsPage', 'searchOverlay'].some(open);
+    document.documentElement.classList.toggle('sheet-over-page', overPage);
+    if (overPage) window.NexoNative.setSheetOverPage();
+    else window.NexoNative.setOverlayOpen(anyModal || isHome);
+  };
+  const _origOpenTabs = window.openTabs, _origCloseTabs = window.closeTabs;
+  window.openTabs = function(){ _origOpenTabs(); syncOverlay(); };
+  window.closeTabs = function(){ _origCloseTabs(); syncOverlay(); };
+  const _origOpenSearch = window.openSearch, _origCloseSearch = window.closeSearch;
+  window.openSearch = function(){ _origOpenSearch(); syncOverlay(); };
+  window.closeSearch = function(){ _origCloseSearch(); syncOverlay(); };
+  const _origOpenSettings = window.openSettings, _origCloseSettings = window.closeSettings;
+  window.openSettings = function(tab){ _origOpenSettings(tab); syncOverlay(); };
+  window.closeSettings = function(){ _origCloseSettings(); syncOverlay(); };
+  const _origOpenTools = window.openToolsSheet, _origCloseTools = window.closeToolsSheet;
+  window.openToolsSheet = function(){
+    _origOpenTools();
+    syncOverlay();
+  };
+  window.closeToolsSheet = function(){ _origCloseTools(); syncOverlay(); };
+
+  // Fixed 4x2 Quick Tools Grid & True LTR Multi-Page Swipe
+  function visibleTools() {
+    return STATE.toolOrder.filter(k => TOOL_META[k] && !STATE.hiddenTools.includes(k));
+  }
+  window.renderToolsPages = function() {
+    document.getElementById('toolsTitle').textContent = t('الأدوات السريعة', 'Quick Tools');
+    document.getElementById('toolsSettingsBtn').textContent = t('تخصيص', 'Customize');
+    document.getElementById('toolsSettingsBtn').onclick = () => { closeToolsSheet(); openSettings('tools'); };
+
+    const list = visibleTools();
+    const perPage = 16;
+    const totalPages = Math.max(1, Math.ceil(list.length / perPage));
+    if (STATE.toolsPage >= totalPages) STATE.toolsPage = totalPages - 1;
+    if (STATE.toolsPage < 0) STATE.toolsPage = 0;
+
+    const track = document.getElementById('pagerTrack');
+    const dots = document.getElementById('pagerDots');
+    track.style.width = (totalPages * 100) + '%';
+
+    let pagesHtml = '';
+    for (let p = 0; p < totalPages; p++) {
+      const slice = list.slice(p * perPage, (p + 1) * perPage);
+      pagesHtml += `<div class="pager-page" style="width:${100/totalPages}%;">` + slice.map(k => {
+        const m = TOOL_META[k];
+        const act =
+          (k === 'adblock' && STATE.native.adBlockEnabled) ||
+          (k === 'desktop' && STATE.native.desktopMode) ||
+          (k === 'keep_alive' && STATE.native.keepAlive) ||
+          (k === 'bg_play' && STATE.native.bgPlayEnabled) ||
+          (k === 'keep_screen' && !!(STATE.native.flags || {}).keepScreen) ||
+          (STATE.native.activeTools || []).includes(k);
+        return `<button class="tool-tile g-card ${act?'active':''}" onclick="runTool('${k}')">${ic(m.icon)}<span>${t(m.ar, m.en)}</span></button>`;
+      }).join('') + `</div>`;
+    }
+    track.innerHTML = pagesHtml;
+    dots.innerHTML = Array.from({length: totalPages}, (_, i) =>
+      `<button class="pager-dot ${i===STATE.toolsPage?'active':''}" onclick="setToolsPage(${i})" aria-label="Page ${i+1}"></button>`
+    ).join('');
+    setToolsPage(STATE.toolsPage);
+  };
+
+  window.setToolsPage = function(p) {
+    const track = document.getElementById('pagerTrack');
+    const totalPages = Math.max(1, track.children.length);
+    STATE.toolsPage = ((p % totalPages) + totalPages) % totalPages; // 1 ↔ last
+    track.style.transform = `translateX(${-(STATE.toolsPage * (100 / totalPages))}%)`;
+    Array.from(document.getElementById('pagerDots').children).forEach((d, i) => {
+      d.classList.toggle('active', i === STATE.toolsPage);
+    });
+  };
+
+  // True Left-to-Right swipe gesture on Quick Tools pager
+  (function initLtrSwipe() {
+    const vp = document.getElementById('pagerViewport');
+    let sx = 0, sy = 0, tracking = false, dragging = false;
+    vp.addEventListener('pointerdown', (e) => {
+      sx = e.clientX; sy = e.clientY; tracking = true; dragging = false;
+    }, { passive: true });
+    vp.addEventListener('pointermove', (e) => {
+      if (!tracking) return;
+      const dx = e.clientX - sx;
+      const dy = Math.abs(e.clientY - sy);
+      if (!dragging && Math.abs(dx) > 8 && Math.abs(dx) > dy) dragging = true;
+      if (dragging) {
+        const track = document.getElementById('pagerTrack');
+        const total = Math.max(1, track.children.length);
+        const w = Math.max(1, vp.clientWidth);
+        const basePct = -(STATE.toolsPage * (100 / total));
+        const dragPct = (dx / w) * (100 / total) * 0.92;
+        track.style.transition = 'none';
+        track.style.transform = `translateX(${basePct + dragPct}%)`;
+      }
+    }, { passive: true });
+    const finish = (e) => {
+      if (!tracking) return;
+      tracking = false;
+      const track = document.getElementById('pagerTrack');
+      track.style.transition = '';
+      const dx = e.clientX - sx;
+      const dy = Math.abs(e.clientY - sy);
+      if (dragging && Math.abs(dx) > 34 && dy < 80) {
+        window.setToolsPage(STATE.toolsPage + (dx < 0 ? 1 : -1));
+      } else {
+        window.setToolsPage(STATE.toolsPage);
+      }
+      dragging = false;
+    };
+    // A swipe that starts on a tile must not also run that tool.
+    vp.addEventListener('click', (e) => { if (vp.dataset.swiped) { e.stopPropagation(); e.preventDefault(); delete vp.dataset.swiped; } }, true);
+    vp.addEventListener('pointerup', (e) => { if (dragging) { vp.dataset.swiped = '1'; setTimeout(() => delete vp.dataset.swiped, 80); } }, { passive: true });
+    vp.addEventListener('pointerup', finish, { passive: true });
+    vp.addEventListener('pointercancel', finish, { passive: true });
+    vp.addEventListener('pointercancel', () => { tracking = false; }, { passive: true });
+  })();
+
+  window.runTool = function(k) {
+    closeToolsSheet();
+    if (k === 'settings') { openSettings('browser'); return; }
+    if (k === 'appearance') { openSettings('appearance'); return; }
+    if (k === 'about') { openSettings('about'); return; }
+    if (HAS_NATIVE()) {
+      window.NexoNative.runTool(k);
+      return;
+    }
+    if (k in STATE.tools) { STATE.tools[k] = !STATE.tools[k]; render(); }
+    toast(TOOL_META[k] ? t(TOOL_META[k].ar, TOOL_META[k].en) : k);
+  };
+
+  // Override render() — fixes Favorites favicons, Top-Bar Engine badge, ZERO fake webpage cards, clean Home/Back state!
+  const _origRender = window.render;
+  window.render = function() {
+    const tab = window.activeTab();
+    const isHome = HAS_NATIVE() ? !!STATE.native.activeIsHome : (!tab || tab.url === 'nexo://home');
+    document.getElementById('topbarWrap').classList.toggle('hidden-on-home', isHome);
+    document.body.classList.toggle('native-browsing', HAS_NATIVE() && !isHome);
+
+    document.getElementById('btnReload').innerHTML = ic('nx_reload');
+    const eng = getEngineObj();
+    const eBtn = document.getElementById('btnTopEngine');
+    if (eBtn) { eBtn.textContent = eng.badge; eBtn.title = eng.name; }
+    document.getElementById('lockIcon').innerHTML = ic('nx_lock');
+    document.getElementById('addrText').textContent = isHome ? '' : (tab.url === 'nexo://home' ? '' : cleanHost(tab.url));
+    document.getElementById('sIcon').innerHTML = ic('nx_search');
+
+    document.getElementById('bMenu').innerHTML = ic('nx_menu');
+    document.getElementById('bHome').innerHTML = ic('nx_home');
+    document.getElementById('bBack').innerHTML = ic(STATE.lang === 'ar' ? 'nx_forward' : 'nx_back');
+    document.getElementById('bForward').innerHTML = ic(STATE.lang === 'ar' ? 'nx_back' : 'nx_forward');
+    document.getElementById('bHome').classList.toggle('active', isHome);
+    document.getElementById('bBack').classList.toggle('disabled', HAS_NATIVE() ? (!STATE.native.canGoBack && isHome) : false);
+    document.getElementById('bForward').classList.toggle('disabled', HAS_NATIVE() ? !STATE.native.canGoForward : false);
+    document.getElementById('tabCount').textContent = STATE.tabs.filter(x => !x.private).length || 1;
+    document.getElementById('tintOverlay').classList.toggle('on', false);
+
+    const mount = document.getElementById('pageMount');
+    if (isHome && document.activeElement && document.activeElement.id === 'homeSearchInput') {
+      // A state push must not wipe what the person is typing.
+    } else if (isHome) {
+      const th = effectiveTheme();
+      const shieldTxt = STATE.native.adBlockEnabled
+        ? (STATE.native.totalBlocked > 0 ? t(`حماية: ${STATE.native.totalBlocked} محجوب`,`Shield: ${STATE.native.totalBlocked}`) : t('حماية مفعّلة','Shield On'))
+        : t('حماية متوقفة','Shield Off');
+      const mini = STATE.home.showStatus
+        ? `<div class="home-top-mini">
+            <button class="status-pill g-card" style="cursor:pointer;background:transparent;" onclick="openSettings('privacy')">
+              <span class="dot-live" style="background:${STATE.native.adBlockEnabled?'#10b981':'#ef4444'};box-shadow:0 0 8px ${STATE.native.adBlockEnabled?'#10b981':'#ef4444'};"></span>
+              <span>${shieldTxt}</span>
+            </button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              ${STATE.native.isPrivate ? `<span class="t-priv-badge">${t('وضع خاص','Private')}</span>` : ''}
+              <button class="icon-btn g-card" style="border:1px solid var(--line);" onclick="openSettings()">${ic('nx_settings')}</button>
+            </div>
+           </div>` : '';
+      const logo = STATE.home.showLogo
+        ? `<div class="home-logo"><iframe id="homeGlowFrame" src="assets/logo/nexo_logo_home.html?theme=${th}"></iframe></div>` : '';
+      const srch = STATE.home.showSearch
+        ? `<div class="home-search-box">
+            <form class="home-search-input-row g-card ${STATE.home.roundSearch?'':'rect'}" onsubmit="return submitInlineHomeSearch(event)" autocomplete="off">
+              <span style="color:var(--accent);display:flex;flex-shrink:0;">${ic('nx_search')}</span>
+              <input id="homeSearchInput" type="text" inputmode="search" enterkeyhint="go" placeholder="${t('ابحث في ' + eng.name + ' أو أدخل موقعاً...','Search ' + eng.name + ' or URL...')}" oninput="onHomeSearchInput(this.value)" onfocus="onHomeSearchInput(this.value)" onblur="setTimeout(()=>{const s=document.getElementById('inlineSugs');if(s)s.classList.remove('show');},180)" />
+              <button type="button" class="big-x-btn" id="homeClearBtn" style="display:none;" onclick="const i=document.getElementById('homeSearchInput');i.value='';onHomeSearchInput('');i.focus();">✕</button>
+            </form>
+            <div class="inline-sugs" id="inlineSugs"></div>
+           </div>` : '';
+      const favs = STATE.home.showFavs
+        ? `<div class="fav-grid">${STATE.favorites.map((f, idx) => {
+            const fSrc = favServiceUrl(f.url);
+            const letter = (cleanHost(f.url)[0] || f.name[0] || 'W').toUpperCase();
+            return `<button class="fav-btn" onpointerdown="nxFavDown(${idx})" onpointerup="nxFavUp()" onpointercancel="nxFavUp()" onpointerleave="nxFavUp()" oncontextmenu="event.preventDefault();nxFavMenu(${idx});" onclick="if(window._nxFavLong){window._nxFavLong=false;return;}openUrl('${escapeJsAttr(f.url)}','${escapeJsAttr(f.name)}')">
+              <span class="fav-tile g-card">
+                <img src="${fSrc}" alt="" onerror="this.style.display='none';this.nextElementSibling.style.display='inline';" />
+                <span class="fav-fb" style="display:none;">${letter}</span>
+              </span>
+              <small>${escapeHtml(f.name)}</small>
+            </button>`;
+          }).join('')}
+          <button class="fav-btn" onclick="nxAddFavDialog()">
+            <span class="fav-tile g-card fav-add-tile">+</span>
+            <small>${t('إضافة','Add')}</small>
+          </button></div>` : '';
+      mount.innerHTML = `<div class="home">${mini}${logo}${srch}${favs}</div>`;
+    } else if (HAS_NATIVE()) {
+      // NEVER render fake cards in native mode!
+      mount.innerHTML = '';
+    }
+    renderHuds();
+  };
+
+  // Drag-and-Drop Reorder + Search for Tools Customize screen
+  let _toolQuery = '';
+  let _dragIdx = -1;
+  window._nxFilterTools = function(q) {
+    _toolQuery = String(q || '').trim().toLowerCase();
+    renderSettingsToolsList();
+  };
+  function renderSettingsToolsList() {
+    const listHost = document.getElementById('toolsCustList');
+    if (!listHost) return;
+    const filtered = STATE.toolOrder.filter(k => {
+      const m = TOOL_META[k];
+      if (!m) return false;
+      if (!_toolQuery) return true;
+      return m.ar.toLowerCase().includes(_toolQuery) || m.en.toLowerCase().includes(_toolQuery) || k.includes(_toolQuery);
+    });
+    listHost.innerHTML = filtered.map((k) => {
+      const realIdx = STATE.toolOrder.indexOf(k);
+      const m = TOOL_META[k];
+      const hidden = STATE.hiddenTools.includes(k);
+      return `<div class="tool-cust-row g-card" data-tool-id="${k}" data-idx="${realIdx}">
+        <div class="drag-handle" onpointerdown="window._nxDragStart(event, ${realIdx})" title="${t('اسحب للترتيب','Drag to reorder')}">⋮⋮</div>
+        <div class="tc-name">${ic(m.icon)}<span>${t(m.ar, m.en)}</span></div>
+        <button class="tool-vis-btn ${hidden?'':'on'}" onclick="window._nxToggleToolVis('${k}')">${hidden?'○':'●'}</button>
+      </div>`;
+    }).join('');
+  }
+  window._nxDragStart = function(ev, idx) {
+    if (_toolQuery) { toast(t('امسح البحث لإعادة الترتيب','Clear search to reorder')); return; }
+    ev.preventDefault();
+    const row = ev.target.closest('.tool-cust-row');
+    if (!row) return;
+    _dragIdx = idx;
+    row.classList.add('dragging');
+    const startY = ev.clientY;
+    const onMove = (me) => {
+      row.style.transform = `translateY(${me.clientY - startY}px) scale(1.02)`;
+    };
+    const onUp = (ue) => {
+      document.removeEventListener('pointermove', onMove);
+      document.removeEventListener('pointerup', onUp);
+      row.classList.remove('dragging');
+      row.style.transform = '';
+      const dy = ue.clientY - startY;
+      const rowsDelta = Math.round(dy / 56);
+      const targetIdx = Math.max(0, Math.min(STATE.toolOrder.length - 1, _dragIdx + rowsDelta));
+      if (targetIdx !== _dragIdx) {
+        const [moved] = STATE.toolOrder.splice(_dragIdx, 1);
+        STATE.toolOrder.splice(targetIdx, 0, moved);
+        saveToolPrefs();
+      }
+      _dragIdx = -1;
+      renderSettingsToolsList();
+    };
+    document.addEventListener('pointermove', onMove);
+    document.addEventListener('pointerup', onUp);
+  };
+  window._nxToggleToolVis = function(id) {
+    if (STATE.hiddenTools.includes(id)) STATE.hiddenTools = STATE.hiddenTools.filter(x => x !== id);
+    else STATE.hiddenTools.push(id);
+    saveToolPrefs();
+    renderSettingsToolsList();
+  };
+
+  // Complete Settings v5 (including Keep-Alive, Drag-and-Drop Tools, Rich About!)
+
+  // Load persisted custom favorites (v6)
+  try {
+    const sf = JSON.parse(localStorage.getItem('nx_favorites_v6') || 'null');
+    if (Array.isArray(sf)) STATE.favorites = sf; // an emptied list stays empty
+  } catch(e) {}
+  function saveFavorites() {
+    try { localStorage.setItem('nx_favorites_v6', JSON.stringify(STATE.favorites)); } catch(e) {}
+  }
+
+  window.closeNxModal = function() {
+    const m = document.getElementById('nxModal');
+    if (m) m.classList.remove('open');
+  };
+  window.openNxModal = function(title, bodyHtml) {
+    const m = document.getElementById('nxModal');
+    const c = document.getElementById('nxModalCard');
+    if (!m || !c) return;
+    c.innerHTML = `<div class="nx-modal-title">${title}</div>${bodyHtml}`;
+    m.classList.add('open');
+  };
+
+  let _favTimer = null;
+  window._nxFavLong = false;
+  window.nxFavDown = function(idx) {
+    window._nxFavLong = false;
+    clearTimeout(_favTimer);
+    _favTimer = setTimeout(() => {
+      window._nxFavLong = true;
+      window.nxFavMenu(idx);
+    }, 480);
+  };
+  window.nxFavUp = function() { clearTimeout(_favTimer); };
+  window.nxFavMenu = function(idx) {
+    const f = STATE.favorites[idx];
+    if (!f) return;
+    openNxModal(escapeHtml(f.name), `
+      <button class="nx-modal-opt" onclick="closeNxModal();if(window.NexoNative&&NexoNative.openUrlInMode)NexoNative.openUrlInMode('${escapeJsAttr(f.url)}',true,false);else if(window.NexoNative)NexoNative.openUrl('${escapeJsAttr(f.url)}',true);else openUrl('${escapeJsAttr(f.url)}','${escapeJsAttr(f.name)}');"><span>${t('فتح في تبويب جديد','Open in New Tab')}</span><span>↗</span></button>
+      <button class="nx-modal-opt" onclick="closeNxModal();if(window.NexoNative&&NexoNative.openUrlInMode)NexoNative.openUrlInMode('${escapeJsAttr(f.url)}',true,true);else openUrl('${escapeJsAttr(f.url)}','${escapeJsAttr(f.name)}');"><span>${t('فتح في تبويب خفي','Open Private')}</span><span>●</span></button>
+      <button class="nx-modal-opt" onclick="nxEditFavDialog(${idx})"><span>${t('تعديل الاختصار','Edit Shortcut')}</span><span>✎</span></button>
+      <button class="nx-modal-opt danger" onclick="nxRemoveFav(${idx})"><span>${t('إزالة من المفضلة','Remove Shortcut')}</span><span>✕</span></button>
+      <button class="nx-modal-opt" style="justify-content:center;color:var(--dim);" onclick="closeNxModal()">${t('إلغاء','Cancel')}</button>
+    `);
+  };
+  window.nxRemoveFav = function(idx) {
+    STATE.favorites.splice(idx, 1);
+    saveFavorites();
+    closeNxModal();
+    render();
+    toast(t('تمت الإزالة من المفضلة','Removed from favorites'));
+  };
+  function normalizeFavUrl(raw) {
+    let u = String(raw || '').trim();
+    if (!u) return '';
+    if (!u.toLowerCase().startsWith('http://') && !u.toLowerCase().startsWith('https://')) {
+      u = 'https://' + u;
+    }
+    return u;
+  }
+  window.nxSaveNewFav = function() {
+    const nEl = document.getElementById('nxFavName');
+    const uEl = document.getElementById('nxFavUrl');
+    const name = nEl ? nEl.value.trim() : '';
+    const url = normalizeFavUrl(uEl ? uEl.value : '');
+    if (!name || !url) { toast(t('أدخل الاسم والرابط أولاً','Enter both name and URL')); return; }
+    STATE.favorites.push({ name, url });
+    saveFavorites();
+    closeNxModal();
+    render();
+    toast(t('تمت الإضافة للمفضلة','Added to favorites'));
+  };
+  window.nxSaveEditFav = function(idx) {
+    const nEl = document.getElementById('nxFavName');
+    const uEl = document.getElementById('nxFavUrl');
+    const name = nEl ? nEl.value.trim() : '';
+    const url = normalizeFavUrl(uEl ? uEl.value : '');
+    if (!name || !url) { toast(t('أدخل الاسم والرابط أولاً','Enter both name and URL')); return; }
+    STATE.favorites[idx] = { name, url };
+    saveFavorites();
+    closeNxModal();
+    render();
+    toast(t('تم تحديث الاختصار','Shortcut updated'));
+  };
+  window.nxEditFavDialog = function(idx) {
+    const f = STATE.favorites[idx];
+    if (!f) return;
+    openNxModal(t('تعديل الاختصار','Edit Shortcut'), `
+      <input id="nxFavName" class="nx-modal-input" value="${escapeHtml(f.name)}" placeholder="${t('الاسم','Name')}" />
+      <input id="nxFavUrl" class="nx-modal-input" dir="ltr" value="${escapeHtml(f.url)}" placeholder="https://..." />
+      <button type="button" class="btn-primary" style="justify-content:center;margin-top:4px;" onclick="nxSaveEditFav(${idx})">${t('حفظ','Save')}</button>
+      <button type="button" class="nx-modal-opt danger" style="justify-content:center;" onclick="nxRemoveFav(${idx})">${t('إزالة الاختصار','Remove Shortcut')}</button>
+    `);
+  };
+  window.nxAddFavDialog = function() {
+    openNxModal(t('إضافة اختصار جديد','Add New Shortcut'), `
+      <input id="nxFavName" class="nx-modal-input" placeholder="${t('الاسم (مثلاً: Google)','Name (e.g. Google)')}" />
+      <input id="nxFavUrl" class="nx-modal-input" dir="ltr" placeholder="https://example.com" />
+      <button type="button" class="btn-primary" style="justify-content:center;margin-top:4px;" onclick="nxSaveNewFav()">${t('إضافة','Add')}</button>
+    `);
+  };
+
+  window._nxUpdateWpPreview = function() {
+    const m = document.getElementById('wpPrevMedia');
+    const d = document.getElementById('wpPrevDim');
+    if (m) {
+      const rot = STATE.bgRotate || 0;
+      const rotBoost = (Math.abs(rot) % 180 === 90) ? 1.85 : 1.0;
+      const scale = Math.max(STATE.bgZoom || 1, rotBoost);
+      m.style.objectPosition = `${STATE.bgPosX||50}% ${STATE.bgPosY||50}%`;
+      m.style.transform = `rotate(${rot}deg) scale(${scale})`;
+      m.style.filter = `blur(${STATE.bgBlur||0}px)`;
+    }
+    if (d) d.style.opacity = String(STATE.bgDim ?? 0.35);
+  };
+
+  const _origRenderSettings = window.renderSettings;
+  window.renderSettings = function() {
+    document.getElementById('spTitle').textContent = t('الإعدادات والتخصيص','Settings & Customize');
+    const navItems = [
+      ['appearance', t('المظهر','Appearance')],
+      ['browser',    t('المتصفح والمحرك','Browser & Engine')],
+      ['privacy',    t('الخصوصية والحماية','Privacy & Shield')],
+      ['downloads',  t('التنزيلات','Downloads')],
+      ['tools',      t('الأدوات والترتيب','Tools')],
+      ['wallpaper',  t('الخلفية','Wallpaper')],
+      ['fonts',      t('اللغة والخطوط','Fonts')],
+      ['home',       t('الرئيسية','Home')],
+      ['about',      t('حول','About')],
+    ];
+    document.getElementById('spNav').innerHTML = navItems.map(([id, lbl]) =>
+      `<button class="sp-chip ${STATE.settingsTab===id?'active':''}" onclick="STATE.settingsTab='${id}';renderSettings();">${lbl}</button>`
+    ).join('');
+
+    const b = document.getElementById('spBody');
+    if (STATE.settingsTab === 'browser') {
+      const n = STATE.native;
+      b.innerHTML = `
+        <div class="sec-label">${t('إبقاء التبويبات حية (Keep-Alive)','Keep-Alive Tab Preservation')}</div>
+        <div class="g-card" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <div style="font-size:12px;color:var(--dim);line-height:1.5;">${t('يمنع إعادة تحميل الصفحات عند التنقل بين التبويبات أو الخروج السريع، مع حفظ موضع الفيديو والتمرير والنماذج.','Keeps live tabs active in memory so switching tabs never reloads the page.')}</div>
+          <select class="native-sel" onchange="STATE.native.keepAliveMode=this.value;if(window.NexoNative)NexoNative.setKeepAliveConfig(this.value,STATE.native.keepAliveMinutes);renderSettings();">
+            <option value="off" ${n.keepAliveMode==='off'?'selected':''}>${t('حسب اختيارك لكل تبويب/موقع','Per-tab / per-site (Manual)')}</option>
+            <option value="always" ${n.keepAliveMode==='always'?'selected':''}>${t('إبقاء جميع التبويبات حية دائماً','Keep ALL tabs alive always')}</option>
+          </select>
+          <button class="sp-chip" style="justify-content:center;height:38px;" onclick="closeSettings();if(window.NexoNative)NexoNative.runTool('keep_alive');">${t('إدارة Keep-Alive للتبويب الحالي','Manage Current Tab Keep-Alive')}</button>
+        </div>
+
+        <div class="sec-label">${t('بدء التشغيل التلقائي','Startup Behavior')}</div>
+        <div class="g-card" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+          <select class="native-sel" onchange="STATE.native.startupMode=this.value;if(window.NexoNative)NexoNative.setStartupConfig(this.value,STATE.native.restoreMinutes);renderSettings();">
+            <option value="restore_window" ${n.startupMode==='restore_window'?'selected':''}>${t('استعادة آخر موقع خلال مدة محددة','Restore last site within window')}</option>
+            <option value="home" ${n.startupMode==='home'?'selected':''}>${t('فتح الصفحة الرئيسية دائماً','Always open Home page')}</option>
+            <option value="always" ${n.startupMode==='always'?'selected':''}>${t('استعادة الجلسة دائماً','Always restore last session')}</option>
+          </select>
+          ${n.startupMode==='restore_window' ? `
+          <div style="display:flex;align-items:center;justify-content:space-between;font-size:13px;">
+            <span>${t('المدة (بالدقائق)','Restore window (minutes)')}</span>
+            <select class="native-sel" style="width:120px;height:36px;" onchange="STATE.native.restoreMinutes=Number(this.value);if(window.NexoNative)NexoNative.setStartupConfig(STATE.native.startupMode,Number(this.value));">
+              ${[5,15,35,60,120,240].map(m => `<option value="${m}" ${n.restoreMinutes===m?'selected':''}>${m} ${t('دقيقة','min')}</option>`).join('')}
+            </select>
+          </div>` : ''}
+        </div>
+
+        <div class="sec-label">${t('محرك البحث الافتراضي','Default Search Engine')}</div>
+        <div class="g-card" style="padding:12px;">
+          <select class="native-sel" onchange="window.selectSearchEngine(this.value);">
+            ${ENGINE_LIST.map(e => `<option value="${e.id}" ${n.searchProvider===e.id?'selected':''}>${e.name}</option>`).join('')}
+          </select>
+        </div>
+
+        <div class="sec-label">${t('إعدادات المحرك والصفحة','Engine & Page Controls')}</div>
+        <div class="g-card" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+          <label style="display:flex;justify-content:space-between;align-items:center;font-size:13px;">
+            <span>${t('حجم النص','Text Zoom')}: <b>${n.textZoom}%</b></span>
+            <input type="range" min="50" max="250" step="10" value="${n.textZoom}" style="width:140px;"
+              oninput="STATE.native.textZoom=Number(this.value);this.previousElementSibling.querySelector('b').textContent=this.value+'%';if(window.NexoNative)NexoNative.setTextZoom(Number(this.value));" />
+          </label>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>${t('تحميل الصور تلقائياً','Load Images')}</span>
+            <button class="sp-chip ${n.imagesEnabled?'active':''}" onclick="STATE.native.imagesEnabled=!STATE.native.imagesEnabled;if(window.NexoNative)NexoNative.setImagesEnabled(STATE.native.imagesEnabled);renderSettings();">${n.imagesEnabled?t('مفعّل','On'):t('متوقف','Off')}</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>${t('تفعيل JavaScript','JavaScript')}</span>
+            <button class="sp-chip ${n.jsEnabled?'active':''}" onclick="STATE.native.jsEnabled=!STATE.native.jsEnabled;if(window.NexoNative)NexoNative.setJsEnabled(STATE.native.jsEnabled);renderSettings();">${n.jsEnabled?t('مفعّل','On'):t('متوقف','Off')}</button>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span>${t('وضع سطح المكتب','Desktop Mode')}</span>
+            <button class="sp-chip ${n.desktopMode?'active':''}" onclick="STATE.native.desktopMode=!STATE.native.desktopMode;if(window.NexoNative)NexoNative.setDesktopMode(STATE.native.desktopMode);renderSettings();">${n.desktopMode?t('مفعّل','On'):t('متوقف','Off')}</button>
+          </div>
+          <div>
+            <div style="font-size:12.5px;color:var(--dim);margin-bottom:6px;">${t('وكيل المستخدم (User-Agent)','User-Agent')}</div>
+            <select class="native-sel" onchange="STATE.native.uaIndex=Number(this.value);if(window.NexoNative)NexoNative.setUserAgent(Number(this.value));">
+              ${['Default','Android Mobile','Chrome Mobile','Windows Desktop','Edge Desktop','macOS Desktop','iOS Mobile','iPad OS','Linux Desktop']
+                .map((lbl,i) => `<option value="${i}" ${n.uaIndex===i?'selected':''}>${lbl}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (STATE.settingsTab === 'privacy') {
+      const n = STATE.native;
+      b.innerHTML = `
+        <div class="sec-label">${t('مانع الإعلانات والتتبع','Ad & Tracker Shield')}</div>
+        <div class="g-card" style="padding:14px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <div style="font-size:14px;font-weight:700;">${t('الحجب الذكي الفعّال','Active Smart Shield')}</div>
+              <div style="font-size:12px;color:var(--dim);">${t('القواعد النشطة:','Active rules:')} ${n.adBlockRules} · ${t('تم حجب:','Blocked:')} <b>${n.totalBlocked}</b></div>
+            </div>
+            <button class="sp-chip ${n.adBlockEnabled?'active':''}" onclick="STATE.native.adBlockEnabled=!STATE.native.adBlockEnabled;if(window.NexoNative)NexoNative.setAdBlock(STATE.native.adBlockEnabled);renderSettings();">${n.adBlockEnabled?t('مفعّل','On'):t('متوقف','Off')}</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="sp-chip" onclick="if(window.NexoNative)NexoNative.importBlockList();">${t('استيراد قائمة حجب','Import Rules')}</button>
+            <button class="sp-chip" onclick="if(window.NexoNative)NexoNative.resetBlockList();">${t('إعادة الضبط','Reset Rules')}</button>
+            <button class="sp-chip" onclick="closeSettings();if(window.NexoNative)NexoNative.runTool('netlog');">${t('سجل الشبكة','Network Log')}</button>
+          </div>
+        </div>
+
+        <div class="g-card" style="padding:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+          <div>
+            <div style="font-size:14px;font-weight:700;">${t('HTTPS أولاً','HTTPS first')}</div>
+            <div style="font-size:12px;color:var(--dim);">${t('يشفّر الاتصال تلقائياً ويحذّرك قبل HTTP (نسخة Lite)','Upgrades to HTTPS and warns before HTTP (Lite)')}</div>
+          </div>
+          <button class="sp-chip ${n.httpsFirst!==false?'active':''}" aria-pressed="${n.httpsFirst!==false}" onclick="STATE.native.httpsFirst=STATE.native.httpsFirst===false;if(window.NexoNative)NexoNative.setHttpsFirst(STATE.native.httpsFirst);renderSettings();">${n.httpsFirst!==false?t('مفعّل','On'):t('متوقف','Off')}</button>
+        </div>
+
+        <div class="sec-label">${t('التصفح الخاص والعزل','Private Mode & Isolation')}</div>
+        <div class="g-card" style="padding:14px;font-size:12.5px;color:var(--dim);line-height:1.6;">
+          ${t('التبويبات الخاصة تعمل في ملف تعريف معزول (إن دعمه WebView في جهازك) مع حماية الشاشة (FLAG_SECURE) ومنع حفظ السجل أو الجلسة أو الكاش.','Private tabs run in an isolated profile (when your WebView supports it) with FLAG_SECURE screen protection and zero history, session, or cache persistence.')}
+        </div>
+
+        <div class="sec-label">${t('مسح البيانات الفعلية','Clear Browsing Data')}</div>
+        <div class="g-card" style="padding:12px;display:flex;flex-direction:column;gap:8px;">
+          <button class="sp-chip" style="justify-content:center;height:42px;" onclick="if(window.NexoNative)NexoNative.clearData(true,false,false,false);">${t('مسح سجل التصفح','Clear History')}</button>
+          <button class="sp-chip" style="justify-content:center;height:42px;" onclick="if(window.NexoNative)NexoNative.clearData(false,true,true,true);">${t('مسح الكوكيز والكاش والنماذج','Clear Cookies, Cache & Forms')}</button>
+          <button class="sp-chip" style="justify-content:center;height:42px;color:#E11D48;" onclick="if(window.NexoNative)NexoNative.clearBookmarks();">${t('مسح المفضلة','Clear Bookmarks')}</button>
+        </div>
+      `;
+      return;
+    }
+
+    if (STATE.settingsTab === 'tools') {
+      b.innerHTML = `
+        <div class="sec-label">${t('ابحث ورتّب الأدوات بالسحب والإفلات','Search & Drag-and-Drop Reorder')}</div>
+        <input class="tool-search-input" type="text" placeholder="${t('ابحث عن أداة...','Search tools...')}" value="${escapeHtml(_toolQuery)}" oninput="window._nxFilterTools(this.value)" />
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <span style="font-size:11.5px;color:var(--dim);">${t('اسحب المقبض ⋮⋮ لإعادة الترتيب','Drag ⋮⋮ handle to reorder')}</span>
+          <button class="sp-chip" onclick="STATE.toolOrder=${JSON.stringify(DEFAULT_ORDER)};STATE.hiddenTools=[];localStorage.removeItem('nx_tool_order_v6');localStorage.removeItem('nx_hidden_tools');_toolQuery='';renderSettings();toast('${t('تمت إعادة الترتيب','Order reset')}');">${t('إعادة الضبط','Reset')}</button>
+        </div>
+        <div id="toolsCustList"></div>
+      `;
+      renderSettingsToolsList();
+      return;
+    }
+
+    if (STATE.settingsTab === 'downloads') {
+      const list = Array.isArray(STATE.native.downloads) ? STATE.native.downloads : [];
+      const fmtMb = (b) => b > 0 ? (b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.round(b / 1024) + ' KB') : '';
+      const stLabel = (st) => {
+        if (st === 'done') return [t('مكتمل','Done'), '#10b981'];
+        if (st === 'running') return [t('جاري التنزيل','Downloading'), '#e11d48'];
+        if (st === 'pending') return [t('بالانتظار','Pending'), '#f59e0b'];
+        if (st === 'paused') return [t('متوقف مؤقتاً','Paused'), '#f59e0b'];
+        if (st === 'failed') return [t('فشل','Failed'), '#ef4444'];
+        return [t('مسجّل','Saved'), '#a1a1aa'];
+      };
+      b.innerHTML = `
+        <div class="s-row g-card" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+          <div><div class="lbl">${t('مدير التنزيلات الذكي','Smart Download Manager')}</div><div class="sub">${list.length} ${t('عنصر · تحديث حي','items · live status')}</div></div>
+          <div style="display:flex;gap:6px;">
+            <button class="sp-chip" onclick="if(window.NexoNative&&NexoNative.refreshDownloads)NexoNative.refreshDownloads();">${t('تحديث','Refresh')}</button>
+            <button class="sp-chip active" onclick="if(window.NexoNative&&NexoNative.openSystemDownloads)NexoNative.openSystemDownloads();">${t('ملفات الجهاز','Files')}</button>
+            <button class="sp-chip" onclick="if(window.NexoNative&&NexoNative.clearDownloadsHistory)NexoNative.clearDownloadsHistory();STATE.native.downloads=[];renderSettings();">${t('مسح','Clear')}</button>
+          </div>
+        </div>
+        ${list.length ? list.map(d => {
+          const [lbl, col] = stLabel(d.status);
+          const pct = typeof d.percent === 'number' ? d.percent : (d.status === 'done' ? 100 : 0);
+          const sz = d.total > 0 ? (fmtMb(d.bytes) + ' / ' + fmtMb(d.total)) : fmtMb(d.bytes);
+          return `<div class="dl-item g-card" style="flex-direction:column;align-items:stretch;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div class="dl-meta">
+                <div class="dl-name">${escapeHtml(d.name || 'file')}</div>
+                <div class="dl-sub" style="display:flex;gap:8px;align-items:center;">
+                  <span style="color:${col};font-weight:700;">● ${lbl}</span>
+                  ${sz ? `<span>${sz}</span>` : ''}
+                  ${d.status === 'running' ? `<span>${pct}%</span>` : ''}
+                </div>
+              </div>
+              <div style="display:flex;gap:5px;flex-shrink:0;">
+                ${d.status === 'done' && d.id ? `<button class="sp-chip active" style="height:28px;padding:0 10px;" onclick="if(window.NexoNative&&NexoNative.openDownloadFile)NexoNative.openDownloadFile(${Number(d.id)});">${t('فتح','Open')}</button>` : ''}
+                <button class="sp-chip" style="height:28px;padding:0 9px;" onclick="if(window.NexoNative&&NexoNative.redownload)NexoNative.redownload('${escapeJsAttr(d.url||'')}','${escapeJsAttr(d.mime||'')}');">${t('إعادة','Retry')}</button>
+                ${d.id ? `<button class="sp-chip" style="height:28px;padding:0 8px;color:#fb7185;" onclick="if(window.NexoNative&&NexoNative.removeDownload)NexoNative.removeDownload(${Number(d.id)});">✕</button>` : ''}
+              </div>
+            </div>
+            ${(d.status === 'running' || d.status === 'pending' || d.status === 'paused') ? `<div style="height:5px;width:100%;border-radius:99px;background:rgba(255,255,255,0.12);overflow:hidden;"><div style="height:100%;width:${pct}%;background:var(--accent);border-radius:99px;transition:width 0.3s ease;"></div></div>` : ''}
+          </div>`;
+        }).join('') : `<div class="g-card" style="padding:26px;text-align:center;color:var(--dim);font-size:13px;">${t('لا توجد تنزيلات مسجلة بعد.','No downloads recorded yet.')}</div>`}
+      `;
+      if (!window._nxDlPoll && list.some(d => d.status === 'running' || d.status === 'pending')) {
+        window._nxDlPoll = setTimeout(() => {
+          window._nxDlPoll = null;
+          if (STATE.settingsTab === 'downloads' && document.getElementById('settingsPage').classList.contains('open')) {
+            if (window.NexoNative && NexoNative.refreshDownloads) NexoNative.refreshDownloads();
+          }
+        }, 1800);
+      }
+      return;
+    }
+
+    if (STATE.settingsTab === 'about') {
+      b.innerHTML = `
+        <div class="g-card" style="padding:22px 18px;text-align:center;display:flex;flex-direction:column;gap:10px;align-items:center;">
+          <div style="font-size:26px;font-weight:800;letter-spacing:2.5px;">NEXO<span style="color:#E11D48;">WEB</span></div>
+          <div style="font-size:12.5px;color:var(--dim);">v7.0.0 · Engineered Browser · Ilya-PS Labs</div>
+          <div class="nexo-stat-pill">${escapeHtml(STATE.native.engineName)}</div>
+          <p style="font-size:12.5px;color:var(--dim);line-height:1.7;margin:6px 0 0;max-width:340px;">
+            ${t(
+              'متصفح أندرويد حديث مبني بالكامل بهوية الزجاج السائل (Liquid Glass) من تطوير مختبر Ilya-PS Labs، يجمع بين الأداء السريع، الخصوصية الحقيقية، و51 أداة تصفح حقيقية متقدمة في واجهة واحدة نقية.',
+              'A modern Android browser crafted with Liquid Glass design by Ilya-PS Labs, combining fast native performance, real privacy protection, and 51 real power tools in one clean interface.'
+            )}
+          </p>
+        </div>
+
+        <div class="sec-label">${t('عن مختبر Ilya-PS Labs','About Ilya-PS Labs')}</div>
+        <div class="g-card" style="padding:14px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.65;">
+          <div><b>${t('المطور والمؤسس:','Developer & Founder:')}</b> إيليا (Ilya)</div>
+          <div><b>${t('المختبر:','Organization:')}</b> Ilya-PS Labs — ${t('مختبر تطوير الأنظمة والذكاء الاصطناعي والتطبيقات','Systems, AI & Application Engineering Lab')}</div>
+          <div><b>GitHub:</b> <span dir="ltr">@Ilya-PS-Labs</span></div>
+          <div><b>YouTube:</b> <span dir="ltr">Ilya dev's (@Ilya-Ps_Labs)</span></div>
+          <button class="btn-primary" style="margin-top:6px;justify-content:center;" onclick="closeSettings();openUrl('https://ilya-ps.pages.dev','Ilya-PS Labs');">https://ilya-ps.pages.dev</button>
+        </div>
+
+        <div class="sec-label">${t('أبرز المزايا والهندسة','Core Architecture & Features')}</div>
+        <div class="about-grid">
+          <div class="about-mini g-card"><b>51 ${t('أداة مدمجة','Tools')}</b><span>${t('قارئ، ترجمة، لقطة PixelCopy، مطور، QR والمزيد','Reader, Translate, PixelCopy, DevTools, QR & more')}</span></div>
+          <div class="about-mini g-card"><b>Keep-Alive</b><span>${t('إبقاء الصفحات حية دون إعادة تحميل','Keep tabs alive with zero reload')}</span></div>
+          <div class="about-mini g-card"><b>${t('حجب الإعلانات','Ad Shield')}</b><span>${t('فلتر نطاقات فوري وتنظيف روابط التتبع','Live domain filter & URL tracker cleaner')}</span></div>
+          <div class="about-mini g-card"><b>${t('بحث حي ذكي','Live Search')}</b><span>${t('Google افتراضي مع اقتراحات حية فورية','Google default with real live autocomplete')}</span></div>
+          <div class="about-mini g-card"><b>${t('وضع خاص معزول','Private Mode')}</b><span>${t('Multi-Profile + FLAG_SECURE دون سجل','Multi-Profile + FLAG_SECURE & no history')}</span></div>
+          <div class="about-mini g-card"><b>20 ${t('خطاً مدمجاً','Fonts')}</b><span>${t('10 خطوط عربية و10 إنجليزية مع خلفيات فيديو','10 Arabic & 10 English fonts + wallpapers')}</span></div>
+        </div>
+
+        <div class="g-card" style="padding:12px;text-align:center;font-size:11px;color:var(--dim);line-height:1.6;">
+          © 2026 Ilya-PS Labs (Ilya). All rights reserved.<br/>
+          Kotlin · Clean Engine API · Liquid Glass UI · Signed Release Build
+        </div>
+      `;
+      return;
+    }
+
+    _origRenderSettings();
+    document.getElementById('spNav').innerHTML = navItems.map(([id, lbl]) =>
+      `<button class="sp-chip ${STATE.settingsTab===id?'active':''}" onclick="STATE.settingsTab='${id}';renderSettings();">${lbl}</button>`
+    ).join('');
+    if (STATE.settingsTab === 'wallpaper') {
+      const mediaHtml = STATE.bgUrl
+        ? (STATE.bgType === 'video'
+            ? `<video id="wpPrevMedia" class="wp-preview-media" src="${STATE.bgUrl}" autoplay loop muted playsinline></video>`
+            : `<img id="wpPrevMedia" class="wp-preview-media" src="${STATE.bgUrl}" alt="" />`)
+        : '';
+      const box = document.createElement('div');
+      box.className = 'wp-preview-box';
+      box.innerHTML = `${mediaHtml}<div id="wpPrevDim" class="wp-preview-dim"></div>
+        <div class="wp-preview-badge">
+          <span class="wp-preview-pill">${t('معاينة حية للخلفية','Live Wallpaper Preview')}</span>
+          <span style="font-size:11px;opacity:0.9;">${STATE.bgRotate||0}° · ${Number(STATE.bgZoom||1).toFixed(2)}× · ${t('ضبابية','Blur')} ${STATE.bgBlur||0}px</span>
+        </div>`;
+      b.prepend(box);
+      window._nxUpdateWpPreview();
+    }
+    if (STATE.settingsTab === 'fonts') {
+      const arObj = AR_FONTS.find(f => f.name === STATE.arFont) || AR_FONTS[0];
+      const enObj = EN_FONTS.find(f => f.name === STATE.enFont) || EN_FONTS[0];
+      const box = document.createElement('div');
+      box.className = 'font-live-preview g-card';
+      box.innerHTML = `
+        <div class="font-live-meta"><span>${t('معاينة الخط العربي','Arabic Font')}: ${arObj.name}</span><span>${enObj.name}</span></div>
+        <div class="font-live-ar" style="font-family:${arObj.fam};">مختبر Ilya-PS Labs — متصفح NexoWeb بتصميم الزجاج السائل</div>
+        <div class="font-live-en" style="font-family:${enObj.fam};">The quick brown fox jumps over the lazy dog · 0123456789</div>
+      `;
+      b.prepend(box);
+    }
+  };
+
+  // Native bridge callbacks
+  window.NexoUI = Object.assign(window.NexoUI || {}, {
+    syncFromNative(data) {
+      if (!data) return;
+      if (Array.isArray(data.tabs) && data.tabs.length) {
+        STATE.tabs = data.tabs.map(t => ({
+          id: t.id,
+          title: t.title || 'NexoWeb',
+          url: t.url || 'nexo://home',
+          private: !!t.private,
+          keepAlive: !!t.keepAlive,
+          thumb: t.thumb || '',
+          favicon: t.favicon || '',
+          history: [t.url || 'nexo://home'],
+          hIndex: 0
+        }));
+        STATE.activeTabId = data.activeTabId || STATE.tabs[0].id;
+      }
+      STATE.native = Object.assign(STATE.native, {
+        engineName: data.engineName || STATE.native.engineName,
+        httpsFirst: data.httpsFirst !== false,
+        flags: data.flags || {},
+        activeTools: data.activeTools || [],
+        adBlockEnabled: typeof data.adBlockEnabled === 'boolean' ? data.adBlockEnabled : STATE.native.adBlockEnabled,
+        blockedCount: data.blockedCount || 0,
+        totalBlocked: data.totalBlocked || 0,
+        adBlockRules: data.adBlockRules || 34,
+        bgPlayEnabled: typeof data.bgPlayEnabled === 'boolean' ? data.bgPlayEnabled : STATE.native.bgPlayEnabled,
+        downloads: Array.isArray(data.downloads) ? data.downloads : (STATE.native.downloads || []),
+        searchProvider: data.searchProvider || STATE.native.searchProvider,
+        startupMode: data.startupMode || STATE.native.startupMode,
+        restoreMinutes: data.restoreMinutes || 35,
+        keepAlive: !!data.keepAlive,
+        keepAliveMode: data.keepAliveMode || 'off',
+        keepAliveMinutes: data.keepAliveMinutes || 30,
+        textZoom: data.textZoom || 100,
+        imagesEnabled: typeof data.imagesEnabled === 'boolean' ? data.imagesEnabled : true,
+        jsEnabled: typeof data.jsEnabled === 'boolean' ? data.jsEnabled : true,
+        desktopMode: !!data.desktopMode,
+        uaIndex: data.uaIndex || 0,
+        isSecure: !!data.isSecure,
+        isPrivate: !!data.isPrivate,
+        activeIsHome: typeof data.activeIsHome === 'boolean' ? data.activeIsHome : STATE.native.activeIsHome,
+        canGoBack: !!data.canGoBack,
+        canGoForward: !!data.canGoForward,
+        isLoading: !!data.isLoading,
+        progress: data.progress || 0
+      });
+            if (typeof data.wpUri === 'string' && data.wpUri !== STATE.bgUrl) {
+        if (data.wpUri) {
+          STATE.bgUrl = data.wpUri;
+          STATE.bgType = data.wpType || 'image';
+          applyBgMedia();
+        }
+      }
+      if (Array.isArray(data.bookmarks)) STATE.native.bookmarks = data.bookmarks;
+      if (Array.isArray(data.history)) STATE.native.history = data.history;
+      render();
+      // render() skips open overlays, so refresh the live ones here.
+      if (STATE.settingsTab === 'downloads' && document.getElementById('settingsPage').classList.contains('open')) renderSettings();
+      if (document.getElementById('tabsOverlay').classList.contains('open')) renderTabs();
+      // Dismiss splash smoothly as soon as native engine is ready!
+      if (!window._nxSplashDismissed) {
+        window._nxSplashDismissed = true;
+        setTimeout(hideSplash, 480);
+      }
+    },
+    onLiveSuggestions(query, suggestions, target) {
+      const box = document.getElementById(target === 'overlay' ? 'sugList' : 'inlineSugs');
+      if (!box) return;
+      const eng = getEngineObj();
+      const base = buildLocalMatches(query);
+      const live = (Array.isArray(suggestions) ? suggestions : []).map(s => ({
+        label: s,
+        url: eng.tpl.replace('{q}', encodeURIComponent(s)),
+        badge: eng.name
+      }));
+      const merged = [];
+      const seen = new Set();
+      [...live, ...base].forEach(it => {
+        const k = it.label.toLowerCase();
+        if (!seen.has(k)) { seen.add(k); merged.push(it); }
+      });
+      renderSugContainer(box, merged.slice(0, 8), target === 'overlay');
+    },
+    setNativeBrowsingMode(browsing) {
+      document.body.classList.toggle('native-browsing', !!browsing);
+    },
+    handleBack() {
+      if (document.getElementById('settingsPage').classList.contains('open') && STATE.settingsTab !== 'menu' &&
+          !document.getElementById('nxModal')?.classList.contains('open')) { openSettings('menu'); return true; }
+      const topMenu = document.getElementById('topEngineMenu');
+      if (topMenu && topMenu.classList.contains('open')) { topMenu.classList.remove('open'); syncOverlay(); return true; }
+      const checks = [
+        ['nxModal', window.closeNxModal],
+        ['settingsPage', window.closeSettings],
+        ['tabsOverlay', window.closeTabs],
+        ['toolsBackdrop', window.closeToolsSheet],
+        ['searchOverlay', window.closeSearch],
+      ];
+      for (const [id, fn] of checks) {
+        const el = document.getElementById(id);
+        if (el && el.classList.contains('open')) { fn(); return true; }
+      }
+      return false;
+    },
+    toast: window.toast,
+    onWallpaperPicked(uri, type) {
+      STATE.bgUrl = uri || '';
+      STATE.bgType = type || 'image';
+      applyBgMedia();
+      if (STATE.settingsTab === 'wallpaper') renderSettings();
+    },
+    runTool: window.runTool
+  });
+
+  render();
+  if (HAS_NATIVE()) {
+    setTimeout(() => { try { window.NexoNative.requestState(); } catch(e) {} }, 60);
+  }
+  setTimeout(hideSplash, 1100);
+})();
+
+/* ===== v11: settings menu, previews, extra options ===== */
+(function () {
+  if (window.NexoNative) document.documentElement.classList.add('in-app');
+  const UI = Object.assign({ clock: false, square: false, noMotion: false }, (() => { try { return JSON.parse(localStorage.getItem('nx_ui_v1') || '{}'); } catch (e) { return {}; } })());
+  const applyUi = () => {
+    document.documentElement.classList.toggle('corners-square', UI.square);
+    document.documentElement.classList.toggle('no-motion', UI.noMotion);
+  };
+  window.nxToggleUi = k => { UI[k] = !UI[k]; try { localStorage.setItem('nx_ui_v1', JSON.stringify(UI)); } catch (e) {} applyUi(); render(); renderSettings(); };
+  window.nxToggleFlag = k => {
+    const f = STATE.native.flags || (STATE.native.flags = {});
+    f[k] = !f[k];
+    if (window.NexoNative) window.NexoNative.setFlag(k, f[k]);
+    renderSettings();
+  };
+  const tickClock = () => {
+    let el = document.getElementById('homeClock');
+    const mount = document.getElementById('pageMount');
+    const home = !!mount.querySelector('#homeSearchInput');
+    if (!UI.clock || !home) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'homeClock'; el.className = 'home-clock'; const h = mount.querySelector('.home'); h.insertBefore(el, h.children[1] || null); }
+    el.textContent = new Date().toLocaleTimeString(STATE.lang === 'ar' ? 'ar' : 'en', { hour: '2-digit', minute: '2-digit' });
+  };
+  const _render = window.render;
+  window.render = function () { _render.apply(this, arguments); tickClock(); };
+  setInterval(tickClock, 20000);
+
+  const MENU = [
+    ['appearance', 'المظهر', 'Appearance', 'السمة والألوان والشكل', 'Theme, colors, style', 'nx_night'],
+    ['wallpaper', 'الخلفية', 'Wallpaper', 'صورة أو فيديو مع معاينة', 'Image or video', 'nx_camera'],
+    ['fonts', 'اللغة والخطوط', 'Language & Fonts', '20 خطاً عربياً وإنجليزياً', '20 fonts', 'nx_reader'],
+    ['home', 'الصفحة الرئيسية', 'Home', 'العناصر الظاهرة والساعة', 'Widgets and clock', 'nx_pin_home'],
+    ['browser', 'التصفح والمحرك', 'Browsing', 'حجم النص، وكيل المستخدم، البدء', 'Text size, user agent, startup', 'nx_desktop'],
+    ['privacy', 'الخصوصية والأمان', 'Privacy', 'الحجب وHTTPS ومسح البيانات', 'Blocking, HTTPS, data', 'nx_shield'],
+    ['advanced', 'متقدم', 'Advanced', 'الشاشة والكوكيز والسجل', 'Screen, cookies, history', 'nx_devtools'],
+    ['tools', 'الأدوات', 'Tools', 'الترتيب والإخفاء', 'Order and visibility', 'nx_settings'],
+    ['downloads', 'التنزيلات', 'Downloads', 'الملفات وحالتها', 'Files and progress', 'nx_downloads'],
+    ['about', 'حول', 'About', 'Ilya-PS Labs', 'Ilya-PS Labs', 'nx_info']
+  ];
+  const switchRow = (on, title, sub, call) => `<div class="s-row g-card"><div><div class="lbl">${title}</div><div class="sub">${sub}</div></div><button class="switch ${on ? 'on' : ''}" role="switch" aria-checked="${!!on}" aria-label="${title}" onclick="${call}"><i></i></button></div>`;
+  const preview = () => {
+    const media = !STATE.bgUrl ? '' : STATE.bgType === 'video'
+      ? `<video src="${STATE.bgUrl}" autoplay loop muted playsinline onerror="this.remove()"></video>` : `<img src="${STATE.bgUrl}" alt="" onerror="this.remove()">`;
+    return `<div class="pv" aria-hidden="true">${media}${STATE.bgUrl ? '<i></i>' : ''}
+      ${STATE.home.showLogo ? '<div class="pv-title">NEXO</div>' : ''}
+      ${STATE.home.showSearch ? `<div class="pv-search">${t('ابحث أو أدخل موقعاً…', 'Search or type a URL…')}</div>` : ''}
+      ${STATE.home.showFavs ? '<div class="pv-favs"><span>N</span><span>W</span><span>G</span><span>M</span></div>' : ''}
+      <div class="pv-btn">${t('معاينة مباشرة', 'Live preview')}</div></div>`;
+  };
+
+  const _settings = window.renderSettings;
+  window.renderSettings = function () {
+    const tab = STATE.settingsTab;
+    const body = document.getElementById('spBody');
+    const entry = MENU.find(m => m[0] === tab);
+    if (tab === 'menu') {
+      body.innerHTML = MENU.map(([id, ar, en, sar, sen, icon]) =>
+        `<button class="set-item" onclick="openSettings('${id}')"><span class="ico">${ic(icon)}</span><span><b>${t(ar, en)}</b><small>${t(sar, sen)}</small></span><span class="chev">${t('‹', '›')}</span></button>`).join('');
+    } else if (tab === 'advanced') {
+      const f = STATE.native.flags || {};
+      body.innerHTML =
+        switchRow(f.secureAll, t('منع لقطات الشاشة', 'Block screenshots'), t('يخفي المحتوى في قائمة التطبيقات', 'Hides content in recents'), "nxToggleFlag('secureAll')") +
+        switchRow(f.keepScreen, t('إبقاء الشاشة مضاءة', 'Keep screen on'), t('أثناء استخدام المتصفح', 'While browsing'), "nxToggleFlag('keepScreen')") +
+        switchRow(f.noHistory, t('عدم حفظ السجل', 'Do not save history'), t('لكل التبويبات', 'For all tabs'), "nxToggleFlag('noHistory')") +
+        switchRow(f.clearOnStart, t('مسح البيانات عند كل تشغيل', 'Clear data on launch'), t('السجل والجلسة والكوكيز والكاش', 'History, session, cookies, cache'), "nxToggleFlag('clearOnStart')") +
+        switchRow(f.noSuggestions, t('إيقاف اقتراحات البحث', 'No search suggestions'), t('لا يُرسل ما تكتبه قبل الإدخال', 'Nothing is sent while typing'), "nxToggleFlag('noSuggestions')") +
+        switchRow(f.allowAutoplay, t('التشغيل التلقائي للوسائط', 'Autoplay media'), t('يبدأ الفيديو دون لمس', 'Video starts without a tap'), "nxToggleFlag('allowAutoplay')") +
+        switchRow(f.confirmExit, t('تأكيد الخروج', 'Confirm exit'), t('سؤال قبل إغلاق المتصفح', 'Ask before closing'), "nxToggleFlag('confirmExit')") +
+        switchRow(f.thirdPartyCookies, t('كوكيز الطرف الثالث', 'Third-party cookies'), t('فعّلها إن فشل تسجيل الدخول في موقع', 'Enable if a sign-in fails'), "nxToggleFlag('thirdPartyCookies')");
+    } else {
+      _settings.apply(this, arguments);
+      if (['appearance', 'fonts', 'home'].includes(tab)) body.insertAdjacentHTML('afterbegin', preview());
+      if (tab === 'appearance') body.insertAdjacentHTML('beforeend',
+        switchRow(UI.square, t('حواف حادة', 'Sharp corners'), t('بدل الحواف الدائرية', 'Instead of rounded'), "nxToggleUi('square')") +
+        switchRow(UI.noMotion, t('إيقاف الحركات', 'Reduce motion'), t('أسرع على الأجهزة الضعيفة', 'Faster on weak devices'), "nxToggleUi('noMotion')"));
+      if (tab === 'home') body.insertAdjacentHTML('beforeend',
+        switchRow(UI.clock, t('ساعة كبيرة', 'Large clock'), t('أعلى الصفحة الرئيسية', 'On top of home'), "nxToggleUi('clock')"));
+    }
+    document.getElementById('spNav').style.display = 'none';
+    document.getElementById('spBack').style.visibility = tab === 'menu' ? 'hidden' : 'visible';
+    document.getElementById('spTitle').textContent = entry ? t(entry[1], entry[2]) : t('الإعدادات', 'Settings');
+  };
+  applyUi();
+  tickClock();
+
+  // Every <select> becomes a button that opens a themed bottom sheet.
+  const closePick = () => document.querySelector('.nx-pick')?.remove();
+  const openPick = sel => {
+    closePick();
+    const wrap = document.createElement('div');
+    wrap.className = 'nx-pick';
+    const list = document.createElement('div');
+    list.setAttribute('role', 'listbox');
+    Array.from(sel.options).forEach(o => {
+      const b = document.createElement('button');
+      b.textContent = o.textContent;
+      if (o.value === sel.value) b.className = 'sel';
+      b.onclick = () => { closePick(); sel.value = o.value; sel.dispatchEvent(new Event('change', { bubbles: true })); };
+      list.appendChild(b);
+    });
+    wrap.onclick = e => { if (e.target === wrap) closePick(); };
+    wrap.appendChild(list);
+    document.body.appendChild(wrap);
+  };
+  const enhance = () => document.querySelectorAll('select:not(.nx-enhanced)').forEach(sel => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'nx-select';
+    const label = () => { b.textContent = (sel.selectedOptions[0]?.textContent || '') + '  ⌄'; };
+    label();
+    sel.addEventListener('change', label);
+    b.onclick = () => openPick(sel);
+    sel.classList.add('nx-enhanced');
+    sel.after(b);
+  });
+  new MutationObserver(enhance).observe(document.body, { childList: true, subtree: true });
+  enhance();
+  const back = window.NexoUI.handleBack.bind(window.NexoUI);
+  window.NexoUI.handleBack = () => { if (document.querySelector('.nx-pick')) { closePick(); return true; } return back(); };
+})();
+</script>
+
+    <!-- Reusable Rounded Liquid Glass Modal (v6) -->
+    <div class="nx-modal-bg" id="nxModal" onclick="if(event.target===this)closeNxModal()">
+      <div class="nx-modal-card" id="nxModalCard"></div>
+    </div>
+
+</body>
+</html>

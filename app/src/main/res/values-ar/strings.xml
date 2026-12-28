@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hint">ابحث أو أدخل عنواناً</string>
+    <string name="source">مصدر الصفحة</string>
+    <string name="save">حفظ المصدر في ملف</string>
+    <string name="dev">أدوات المطور</string>
+    <string name="search">محرك البحث</string>
+    <string name="clear">مسح الكوكيز والكاش</string>
+    <string name="about">حول Ilya-PS Labs</string>
+    <string name="done">تم</string>
+    <string name="fail">تعذّر التنفيذ</string>
+    <string name="lite">متاح في محرك Lite فقط</string>
+    <string name="menu">القائمة</string>
+    <string name="back">رجوع</string>
+    <string name="fwd">تقدّم</string>
+    <string name="reload">تحديث</string>
+    <string name="nx_saved">تم حفظ نسخة دون إنترنت</string>
+    <string name="nx_failed">تعذّر حفظ الصفحة</string>
+    <string name="nx_saved_downloads">تم حفظ لقطة الشاشة في الصور (Pictures/NexoWeb)</string>
+    <string name="nx_tts_unavailable">لغة القراءة الصوتية غير متاحة على هذا الجهاز</string>
+    <string-array name="nx_user_agents">
+        <item>الافتراضي</item>
+        <item>أندرويد جوال</item>
+        <item>كروم جوال</item>
+        <item>ويندوز سطح المكتب</item>
+        <item>إيدج سطح المكتب</item>
+        <item>ماك سطح المكتب</item>
+        <item>iOS جوال</item>
+        <item>آيباد</item>
+        <item>لينكس سطح المكتب</item>
+    </string-array>
+</resources>

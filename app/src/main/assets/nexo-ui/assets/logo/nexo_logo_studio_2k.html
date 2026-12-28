@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEXO Logo Studio — 2560×1440 (2K) HD Exporter</title>
+<style>
+  :root, html[data-ui-theme="dark"] {
+    --bg: #070709;
+    --bg-grad-a: rgba(225, 29, 72, 0.09);
+    --bg-grad-b: rgba(255, 255, 255, 0.04);
+    --panel: rgba(18, 18, 24, 0.78);
+    --card: rgba(28, 28, 36, 0.62);
+    --seg-bg: rgba(9, 9, 11, 0.55);
+    --line: rgba(255, 255, 255, 0.12);
+    --text: #fafafa;
+    --dim: #a1a1aa;
+    --accent: #e11d48;
+    --accent-soft: rgba(225, 29, 72, 0.16);
+    --stage-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    --chk-bg: #09090b;
+    --chk-cell: #1b1b20;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  html[data-ui-theme="light"] {
+    --bg: #f3f4f6;
+    --bg-grad-a: rgba(200, 16, 46, 0.07);
+    --bg-grad-b: rgba(15, 23, 42, 0.04);
+    --panel: rgba(255, 255, 255, 0.86);
+    --card: rgba(244, 244, 246, 0.88);
+    --seg-bg: rgba(228, 228, 231, 0.72);
+    --line: rgba(15, 23, 42, 0.12);
+    --text: #09090b;
+    --dim: #52525b;
+    --accent: #c8102e;
+    --accent-soft: rgba(200, 16, 46, 0.12);
+    --stage-shadow: 0 20px 52px rgba(15, 23, 42, 0.14);
+    --chk-bg: #ffffff;
+    --chk-cell: #e4e4e7;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100%; width: 100%;
+    background:
+      radial-gradient(circle at 20% 10%, var(--bg-grad-a), transparent 42%),
+      radial-gradient(circle at 80% 90%, var(--bg-grad-b), transparent 38%),
+      var(--bg);
+    transition: background 0.25s ease, color 0.2s ease;
+    color: var(--text);
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 18px 14px 28px;
+  }
+  .wrap {
+    width: 100%; max-width: 1020px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 16px; font-weight: 800; letter-spacing: 0.08em;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+  .badge {
+    font-size: 11px; font-weight: 700; color: var(--dim);
+    padding: 4px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--card);
+    direction: ltr;
+  }
+
+  /* 16:9 Stage showing exact 2560x1440 master canvas */
+  .stage-card {
+    position: relative; width: 100%; aspect-ratio: 16 / 9;
+    border-radius: 20px; overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: var(--stage-shadow);
+    background-color: var(--chk-bg);
+    background-image:
+      linear-gradient(45deg, var(--chk-cell) 25%, transparent 25%),
+      linear-gradient(-45deg, var(--chk-cell) 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, var(--chk-cell) 75%),
+      linear-gradient(-45deg, transparent 75%, var(--chk-cell) 75%);
+    background-size: 24px 24px;
+    background-position: 0 0, 0 12px, 12px -12px, -12px 0;
+  }
+  canvas#master {
+    display: block; width: 100%; height: 100%;
+    object-fit: contain;
+  }
+  .rec-pill {
+    position: absolute; top: 12px; inset-inline-start: 12px;
+    display: none; align-items: center; gap: 7px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(9, 9, 11, 0.85); border: 1px solid var(--accent);
+    color: #fff; font-size: 12px; font-weight: 700;
+    backdrop-filter: blur(10px);
+  }
+  .rec-pill.show { display: inline-flex; }
+  .rec-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 1s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Controls Panel */
+  .controls {
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 16px; border-radius: 20px;
+    background: var(--panel); border: 1px solid var(--line);
+    backdrop-filter: blur(16px);
+  }
+  .row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .lbl { font-size: 12px; font-weight: 700; color: var(--dim); margin-inline-end: 4px; }
+  .seg {
+    display: inline-flex; padding: 3px; border-radius: 11px;
+    border: 1px solid var(--line); background: var(--seg-bg); gap: 3px;
+  }
+  .btn {
+    height: 36px; padding: 0 13px; border-radius: 9px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text);
+    font-family: inherit; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.16s var(--ease);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { border-color: rgba(255,255,255,0.3); }
+  .btn:active { transform: scale(0.95); }
+  .btn.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .seg .btn { border: 0; background: transparent; color: var(--dim); height: 32px; }
+  .seg .btn.active { background: var(--accent); color: #fff; }
+  .btn-primary {
+    height: 44px; padding: 0 18px; border-radius: 12px;
+    border: 0; background: var(--accent); color: #fff;
+    font-family: inherit; font-size: 13.5px; font-weight: 800;
+    cursor: pointer; transition: all 0.16s var(--ease);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    box-shadow: 0 10px 26px var(--accent-soft);
+  }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-primary:active { transform: scale(0.96); }
+  .btn-primary:disabled, .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .export-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px;
+    padding-top: 8px; border-top: 1px solid var(--line);
+  }
+  .status {
+    font-size: 12px; color: var(--dim); min-height: 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .foot {
+    text-align: center; font-size: 11px; color: var(--dim); direction: ltr; padding-top: 4px;
+  }
+  .foot a { color: var(--text); text-decoration: none; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="header">
+    <div class="brand"><span class="dot"></span><span>NEXO LOGO STUDIO</span></div>
+    <div style="display:flex;align-items:center;gap:8px;"><div class="seg"><button class="btn active" id="ui-dark" style="height:28px;padding:0 10px;font-size:11px;" onclick="setTheme('dark')">☾ ليلي</button><button class="btn" id="ui-light" style="height:28px;padding:0 10px;font-size:11px;" onclick="setTheme('light')">☀ نهاري</button></div><div class="badge">2560×1440 2K · 3× SS</div></div>
+  </div>
+
+  <div class="stage-card">
+    <canvas id="master" width="2560" height="1440"></canvas>
+    <div class="rec-pill" id="recPill"><span class="rec-dot"></span><span id="recText">جاري التسجيل...</span></div>
+  </div>
+
+  <div class="controls">
+    <div class="row">
+      <div class="group">
+        <span class="lbl">الوضع:</span>
+        <div class="seg">
+          <button class="btn active" id="m-combined" onclick="setMode('combined')">مدمج (دخول + لمعان)</button>
+          <button class="btn" id="m-launch" onclick="setMode('launch')">شعار الدخول</button>
+          <button class="btn" id="m-shimmer" onclick="setMode('shimmer')">الشعار اللامع</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <span class="lbl">الخلفية:</span>
+        <div class="seg">
+          <button class="btn active" id="t-dark" onclick="setTheme('dark')">داكن</button>
+          <button class="btn" id="t-light" onclick="setTheme('light')">فاتح</button>
+          <button class="btn" id="t-transparent" onclick="setTheme('transparent')">شفاف</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="row">
+      <div class="group">
+        <button class="btn" id="btnPlay" onclick="togglePlay()">⏸ إيقاف مؤقت</button>
+        <button class="btn" onclick="replay()">↻ إعادة التشغيل</button>
+      </div>
+      <div class="group">
+        <span class="lbl">السرعة:</span>
+        <div class="seg">
+          <button class="btn" id="s-075" onclick="setSpeed(0.75)">0.75×</button>
+          <button class="btn active" id="s-1" onclick="setSpeed(1)">1×</button>
+          <button class="btn" id="s-135" onclick="setSpeed(1.35)">1.35×</button>
+          <button class="btn" id="s-175" onclick="setSpeed(1.75)">1.75×</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="export-row">
+      <button class="btn-primary" id="btnPng" onclick="downloadPNG(false)">⬇ تحميل صورة PNG نقية بدون لمعة (2K)</button>
+      <button class="btn" style="height:44px;justify-content:center;" id="btnPngTrans" onclick="downloadPNG(true)">⬇ تحميل PNG شفاف بدون لمعة (2K)</button>
+      <button class="btn-primary" style="background:#fafafa;color:#09090b;box-shadow:none;" id="btnVideo" onclick="recordVideo()">🎬 تحميل فيديو 2K MP4 (60fps)</button>
+    </div>
+
+    <div class="status">
+      <span id="statusText">جاهز للتصدير بأبعاد 2560×1440 (2K) أصلية بدون تشويه أو قص.</span>
+      <span id="codecInfo" style="direction:ltr;"></span>
+    </div>
+  </div>
+
+  <div class="foot">
+    © 2026 <a href="https://ilya-ps.pages.dev" target="_blank" rel="noopener">Ilya-PS Labs</a> — إيليا (Ilya) · All Rights Reserved
+  </div>
+</div>
+
+<script>
+const W = 2560, H = 1440;
+const VW = 1220, VH = 440, TOP_Y = 132, BOT_Y = 308, MID_Y = 220;
+
+const LAUNCH_MS = 2400;
+const SHIMMER_MS = 2600;
+const COMBINED_MS = LAUNCH_MS + SHIMMER_MS;
+
+const STROKES = [
+  {id:"N_left",type:"taperedLine",x1:162,y1:306,x2:162,y2:130,wStart:3,wEnd:15,t0:0,t1:0.09268292682926829},
+  {id:"N_diag",type:"taperedLine",x1:164,y1:138,x2:312,y2:302,wStart:15,wEnd:15,t0:0.09268292682926829,t1:0.20487804878048776},
+  {id:"N_right",type:"taperedLine",x1:314,y1:308,x2:314,y2:132,wStart:15,wEnd:3,t0:0.20487804878048776,t1:0.2975609756097561},
+  {id:"E_top",type:"bar",x1:392,y1:140,x2:562,y2:140,thickness:16,bevelRight:16,t0:0.2975609756097561,t1:0.3804878048780488},
+  {id:"E_mid",type:"bar",x1:548,y1:218,x2:399,y2:218,thickness:15,bevelRight:-14,t0:0.3804878048780488,t1:0.4585365853658537},
+  {id:"E_spine",type:"barV",x:400,y1:211,y2:307,thickness:16,t0:0.4585365853658537,t1:0.5121951219512195},
+  {id:"E_bot",type:"bar",x1:392,y1:299,x2:562,y2:299,thickness:16,bevelRight:16,t0:0.5121951219512195,t1:0.5951219512195122},
+  {id:"X_tl",type:"taperedLine",x1:626,y1:122,x2:716,y2:204,wStart:2,wEnd:16,t0:0.5951219512195122,t1:0.6585365853658537},
+  {id:"X_br",type:"taperedLine",x1:746,y1:234,x2:830,y2:316,wStart:16,wEnd:2,t0:0.6585365853658537,t1:0.7219512195121952},
+  {id:"X_slash",type:"slash",x1:616,y1:326,x2:842,y2:112,maxWidth:18,t0:0.7219512195121952,t1:0.8390243902439024},
+  {id:"O_ring",type:"ring",cx:988,cy:220,rx:84,ry:82,thickness:15,t0:0.8390243902439024,t1:1}
+];
+
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const easeInOutCubic = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const easeOutQuint = (t) => 1 - Math.pow(1 - t, 5);
+
+const canvas = document.getElementById('master');
+const ctx = canvas.getContext('2d', { alpha: true });
+const SS = 3; const lmC = document.createElement('canvas'); lmC.width = VW * SS; lmC.height = VH * SS; const lmCtx = lmC.getContext('2d'); lmCtx.imageSmoothingEnabled = true; lmCtx.imageSmoothingQuality = 'high';
+const sC = document.createElement('canvas'); sC.width = VW * SS; sC.height = VH * SS; const sCtx = sC.getContext('2d'); sCtx.imageSmoothingEnabled = true; sCtx.imageSmoothingQuality = 'high';
+
+let mode = 'combined'; // 'combined' | 'launch' | 'shimmer'
+let theme = 'dark';    // 'dark' | 'light' | 'transparent'
+let speed = 1.0;
+let playing = true;
+let recording = false;
+let elapsed = 0;
+let lastTs = null;
+
+function isLightMode() { return theme === 'light'; }
+function cycleDuration() {
+  if (mode === 'launch') return LAUNCH_MS;
+  if (mode === 'shimmer') return SHIMMER_MS;
+  return COMBINED_MS;
+}
+
+function makeGrad(c, isLight) {
+  const g = c.createLinearGradient(0, TOP_Y - 12, 0, BOT_Y + 12);
+  if (isLight) {
+    g.addColorStop(0, '#52525b');
+    g.addColorStop(0.24, '#18181b');
+    g.addColorStop(0.62, '#09090b');
+    g.addColorStop(1, '#27272a');
+  } else {
+    g.addColorStop(0, '#ffffff');
+    g.addColorStop(0.22, '#f4f4f5');
+    g.addColorStop(0.55, '#d4d4d8');
+    g.addColorStop(0.84, '#9ca3af');
+    g.addColorStop(1, '#71717a');
+  }
+  return g;
+}
+
+function makeSlashGrad(c, x1, y1, x2, y2, isLight) {
+  const g = c.createLinearGradient(x1, y1, x2, y2);
+  if (isLight) {
+    g.addColorStop(0, '#991b1b');
+    g.addColorStop(0.32, '#c8102e');
+    g.addColorStop(0.64, '#e11d48');
+    g.addColorStop(1, '#18181b');
+  } else {
+    g.addColorStop(0, '#be123c');
+    g.addColorStop(0.30, '#e11d48');
+    g.addColorStop(0.60, '#fb7185');
+    g.addColorStop(0.84, '#ffe4e6');
+    g.addColorStop(1, '#ffffff');
+  }
+  return g;
+}
+
+function getTip(s, f) {
+  f = clamp01(f);
+  if (s.type === 'barV') return { x: s.x, y: s.y1 + (s.y2 - s.y1) * f };
+  if (s.type === 'ring') { const a = -Math.PI / 2 + f * Math.PI * 2; return { x: s.cx + Math.cos(a) * s.rx, y: s.cy + Math.sin(a) * s.ry }; }
+  return { x: s.x1 + (s.x2 - s.x1) * f, y: s.y1 + (s.y2 - s.y1) * f };
+}
+
+function drawStroke(c, s, f, fill, slashFill, isLight) {
+  if (f <= 0.002) return;
+  f = Math.min(1, f);
+  const rim = isLight ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.62)';
+  if (s.type === 'taperedLine') {
+    const ex = s.x1 + (s.x2 - s.x1) * f, ey = s.y1 + (s.y2 - s.y1) * f;
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len, w0 = s.wStart * .5, wF = (s.wStart + (s.wEnd - s.wStart) * f) * .5;
+    c.beginPath(); c.moveTo(s.x1 + nx*w0, s.y1 + ny*w0); c.lineTo(ex + nx*wF, ey + ny*wF); c.lineTo(ex - nx*wF, ey - ny*wF); c.lineTo(s.x1 - nx*w0, s.y1 - ny*w0); c.closePath();
+    c.fillStyle = fill; c.fill();
+    c.strokeStyle = rim; c.lineWidth = 1.25; c.beginPath(); c.moveTo(s.x1+nx*w0*.48, s.y1+ny*w0*.48); c.lineTo(ex+nx*wF*.48, ey+ny*wF*.48); c.stroke();
+  } else if (s.type === 'bar') {
+    const ex = s.x1 + (s.x2 - s.x1) * f, ht = s.thickness * .5, dir = s.x2 >= s.x1 ? 1 : -1, bev = (s.bevelRight || 0) * f;
+    c.beginPath();
+    if (dir > 0) { c.moveTo(s.x1, s.y1-ht); c.lineTo(ex, s.y1-ht); c.lineTo(ex-bev*.65, s.y1+ht); c.lineTo(s.x1, s.y1+ht); }
+    else { c.moveTo(s.x1, s.y1-ht); c.lineTo(ex, s.y1-ht); c.lineTo(ex, s.y1+ht); c.lineTo(s.x1-Math.abs(bev)*.65, s.y1+ht); }
+    c.closePath(); c.fillStyle = fill; c.fill();
+    c.strokeStyle = rim; c.lineWidth = 1.25; c.beginPath(); c.moveTo(s.x1, s.y1-ht+1); c.lineTo(ex, s.y1-ht+1); c.stroke();
+  } else if (s.type === 'barV') {
+    const ey = s.y1 + (s.y2 - s.y1) * f, ht = s.thickness * .5;
+    c.beginPath(); c.rect(s.x-ht, s.y1, s.thickness, ey-s.y1); c.fillStyle = fill; c.fill();
+    c.strokeStyle = rim; c.lineWidth = 1.2; c.beginPath(); c.moveTo(s.x-ht+1, s.y1); c.lineTo(s.x-ht+1, ey); c.stroke();
+  } else if (s.type === 'slash') {
+    const ex = s.x1 + (s.x2 - s.x1) * f, ey = s.y1 + (s.y2 - s.y1) * f;
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+    const midF = Math.min(f, .52), mx = s.x1 + dx * midF, my = s.y1 + dy * midF;
+    const mw = Math.sin(Math.min(1, midF / .52) * (Math.PI * .5)) * s.maxWidth * .5, ew = Math.max(.5, Math.sin(f * Math.PI) * s.maxWidth * .5);
+    c.beginPath(); c.moveTo(s.x1, s.y1);
+    if (f > .52) { c.lineTo(mx+nx*mw, my+ny*mw); c.lineTo(ex+nx*ew, ey+ny*ew); c.lineTo(ex-nx*ew, ey-ny*ew); c.lineTo(mx-nx*mw, my-ny*mw); }
+    else { c.lineTo(ex+nx*ew, ey+ny*ew); c.lineTo(ex-nx*ew, ey-ny*ew); }
+    c.closePath(); c.fillStyle = slashFill; c.fill();
+    c.save(); c.strokeStyle = isLight ? 'rgba(255,241,242,0.88)' : 'rgba(255,255,255,0.92)'; c.lineWidth = 2.3; c.lineCap = 'round'; c.beginPath(); c.moveTo(s.x1, s.y1); c.lineTo(ex, ey); c.stroke(); c.restore();
+  } else if (s.type === 'ring') {
+    c.save(); c.strokeStyle = fill; c.lineWidth = s.thickness; c.lineCap = 'butt';
+    c.beginPath(); c.ellipse(s.cx, s.cy, s.rx, s.ry, 0, -Math.PI/2, -Math.PI/2 + f*Math.PI*2); c.stroke();
+    c.strokeStyle = rim; c.lineWidth = 1.3;
+    c.beginPath(); c.ellipse(s.cx, s.cy, s.rx+s.thickness*.42, s.ry+s.thickness*.42, 0, -Math.PI/2, -Math.PI/2 + f*Math.PI*2); c.stroke();
+    c.restore();
+  }
+}
+
+function drawNib(c, x, y, isLight) {
+  const r = 26;
+  c.save();
+  if (!isLight) c.globalCompositeOperation = 'lighter';
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, isLight ? 'rgba(200,16,46,0.92)' : 'rgba(255,255,255,0.98)');
+  g.addColorStop(0.30, 'rgba(225,29,72,0.72)');
+  g.addColorStop(0.64, 'rgba(190,18,60,0.22)');
+  g.addColorStop(1, 'rgba(190,18,60,0)');
+  c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, Math.PI*2); c.fill();
+  const arm = 17;
+  c.strokeStyle = isLight ? 'rgba(200,16,46,0.78)' : 'rgba(255,255,255,0.90)';
+  c.lineWidth = 1.5;
+  c.beginPath(); c.moveTo(x-arm, y); c.lineTo(x+arm, y); c.moveTo(x, y-arm); c.lineTo(x, y+arm); c.stroke();
+  c.restore();
+}
+
+function paintSheenBand(x, width, alpha, tint) {
+  sCtx.save();
+  sCtx.translate(x, MID_Y);
+  sCtx.transform(1, 0, -0.34, 1, 0, 0);
+  const sg = sCtx.createLinearGradient(-width, 0, width, 0);
+  sg.addColorStop(0, 'rgba(255,255,255,0)');
+  sg.addColorStop(0.42, 'rgba(255,255,255,' + (alpha * 0.85).toFixed(3) + ')');
+  sg.addColorStop(0.55, tint.replace('ALPHA', alpha.toFixed(3)));
+  sg.addColorStop(0.70, 'rgba(255,255,255,' + (alpha * 0.45).toFixed(3) + ')');
+  sg.addColorStop(1, 'rgba(255,255,255,0)');
+  sCtx.fillStyle = sg;
+  sCtx.fillRect(-width, -VH * 0.72, width * 2, VH * 1.44);
+  sCtx.restore();
+}
+
+function drawBackground(targetTheme) {
+  if (targetTheme === 'transparent') {
+    ctx.clearRect(0, 0, W, H);
+    return;
+  }
+  const bg = ctx.createRadialGradient(W * 0.5, H * 0.48, 30, W * 0.5, H * 0.5, W * 0.62);
+  if (targetTheme === 'light') {
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(0.60, '#f4f4f6');
+    bg.addColorStop(1, '#e7e7ec');
+  } else {
+    bg.addColorStop(0, '#16161c');
+    bg.addColorStop(0.55, '#09090b');
+    bg.addColorStop(1, '#030304');
+  }
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function renderFrame(ms, forceTheme, disableSheen) {
+  const th = forceTheme || theme;
+  const isLight = th === 'light';
+  const isTrans = th === 'transparent';
+
+  drawBackground(th);
+
+  let phase = 'shimmer';
+  let p = 0;
+  let drawP = 1;
+  let tip = null;
+  let showHud = false;
+  let hudP = 0;
+
+  if (mode === 'launch') {
+    phase = 'launch';
+    p = clamp01(ms / LAUNCH_MS);
+    drawP = p < 0.62 ? easeInOutCubic(p / 0.62) : 1;
+    showHud = !isTrans;
+    hudP = easeOutQuint(p);
+  } else if (mode === 'shimmer') {
+    phase = 'shimmer';
+    p = (ms % SHIMMER_MS) / SHIMMER_MS;
+    drawP = 1;
+  } else {
+    if (ms < LAUNCH_MS) {
+      phase = 'launch';
+      p = clamp01(ms / LAUNCH_MS);
+      drawP = p < 0.62 ? easeInOutCubic(p / 0.62) : 1;
+      showHud = !isTrans;
+      hudP = easeOutQuint(p);
+    } else {
+      phase = 'shimmer';
+      p = ((ms - LAUNCH_MS) % SHIMMER_MS) / SHIMMER_MS;
+      drawP = 1;
+    }
+  }
+
+  // Build crisp vector stroke mask
+  lmCtx.setTransform(1, 0, 0, 1, 0, 0); lmCtx.clearRect(0, 0, VW * SS, VH * SS); lmCtx.setTransform(SS, 0, 0, SS, 0, 0);
+  const fill = makeGrad(lmCtx, isLight);
+  const slashFill = makeSlashGrad(lmCtx, 616, 326, 842, 112, isLight);
+  for (const s of STROKES) {
+    const f = phase === 'shimmer' ? 1 : clamp01((drawP - s.t0) / (s.t1 - s.t0));
+    if (f > 0) {
+      drawStroke(lmCtx, s, f, fill, slashFill, isLight);
+      if (phase === 'launch' && f < 1 && p < 0.62) tip = getTip(s, f);
+    }
+  }
+
+  // Fit cleanly inside 2560x1440 with generous studio margins
+  const scale = Math.min((W * 0.80) / VW, (H * 0.66) / VH);
+  ctx.save();
+  ctx.translate((W - VW * scale) * 0.5, (H - VH * scale) * 0.5 - (showHud ? 24 : 0));
+  ctx.scale(scale, scale);
+
+  // Subtle crimson halo around X slash
+  const b = phase === 'shimmer'
+    ? (0.5 - 0.5 * Math.cos(p * Math.PI * 2))
+    : (p < 0.62 ? 0.35 + 0.3 * (p / 0.62) : 0.72 + 0.28 * Math.sin((p - 0.62) / 0.38 * Math.PI));
+
+  if (!isLight && !isTrans) {
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    ctx.translate(730, MID_Y);
+    ctx.scale(1.6, 0.95);
+    const cg = ctx.createRadialGradient(0, 0, 8, 0, 0, 195);
+    cg.addColorStop(0, 'rgba(225,29,72,' + (0.14 + 0.10 * b).toFixed(3) + ')');
+    cg.addColorStop(0.55, 'rgba(255,255,255,' + (0.04 + 0.03 * b).toFixed(3) + ')');
+    cg.addColorStop(1, 'rgba(225,29,72,0)');
+    ctx.fillStyle = cg;
+    ctx.beginPath(); ctx.arc(0, 0, 195, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(lmC, 0, 0, VW, VH);
+
+  // Crimson slash spine glow
+  const sf = phase === 'shimmer' ? 1 : clamp01((drawP - STROKES[9].t0) / (STROKES[9].t1 - STROKES[9].t0));
+  if (sf > 0.05) {
+    const sp = phase === 'shimmer' ? (0.65 + 0.35 * b) : 1;
+    ctx.save();
+    if (!isLight && !isTrans) ctx.globalCompositeOperation = 'lighter';
+    ctx.shadowColor = isLight ? 'rgba(200,16,46,' + (0.42 * sp).toFixed(3) + ')' : 'rgba(225,29,72,' + (0.88 * sp).toFixed(3) + ')';
+    ctx.shadowBlur = isLight ? 10 : 24 * sp;
+    ctx.strokeStyle = isLight ? 'rgba(255,241,242,0.85)' : 'rgba(255,255,255,0.90)';
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(616, 326); ctx.lineTo(616 + (842 - 616) * sf, 326 + (112 - 326) * sf); ctx.stroke();
+    ctx.restore();
+  }
+
+  // Dual-pass enhanced specular sheen (skipped on clean PNG export)
+  const sh1 = disableSheen ? 0 : (phase === 'shimmer' ? clamp01((p - 0.06) / 0.68) : (p >= 0.56 ? clamp01((p - 0.56) / 0.44) : 0));
+  const sh2 = disableSheen ? 0 : (phase === 'shimmer' ? clamp01((p - 0.24) / 0.56) : 0);
+  if ((sh1 > 0 && sh1 < 1) || (sh2 > 0 && sh2 < 1)) {
+    sCtx.setTransform(1, 0, 0, 1, 0, 0); sCtx.clearRect(0, 0, VW * SS, VH * SS); sCtx.setTransform(SS, 0, 0, SS, 0, 0);
+    if (sh1 > 0 && sh1 < 1) {
+      const x1 = 40 + easeInOutCubic(sh1) * (VW - 80);
+      paintSheenBand(x1, 108, Math.sin(sh1 * Math.PI) * (isLight ? 0.65 : 0.96), 'rgba(255,255,255,ALPHA)');
+    }
+    if (sh2 > 0 && sh2 < 1) {
+      const x2 = 90 + easeInOutCubic(sh2) * (VW - 180);
+      paintSheenBand(x2, 34, Math.sin(sh2 * Math.PI) * (isLight ? 0.45 : 0.68), 'rgba(251,113,133,ALPHA)');
+    }
+    sCtx.save();
+    sCtx.globalCompositeOperation = 'destination-in';
+    sCtx.drawImage(lmC, 0, 0, VW, VH);
+    sCtx.restore();
+    ctx.save();
+    ctx.globalCompositeOperation = isLight ? 'overlay' : 'screen';
+    ctx.drawImage(sC, 0, 0, VW, VH);
+    ctx.restore();
+  }
+
+  // Traveling micro-sparkle on X slash during shimmer (skipped on clean PNG export)
+  if (phase === 'shimmer' && !disableSheen) {
+    const sparkT = clamp01((p - 0.30) / 0.42);
+    if (sparkT > 0 && sparkT < 1) {
+      const sx = 616 + (842 - 616) * sparkT;
+      const sy = 326 + (112 - 326) * sparkT;
+      const sa = Math.sin(sparkT * Math.PI);
+      ctx.save();
+      if (!isLight && !isTrans) ctx.globalCompositeOperation = 'lighter';
+      const rg = ctx.createRadialGradient(sx, sy, 0, sx, sy, 22 * sa + 2);
+      rg.addColorStop(0, 'rgba(255,255,255,' + sa.toFixed(3) + ')');
+      rg.addColorStop(0.35, 'rgba(251,113,133,' + (sa * 0.72).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(225,29,72,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(sx, sy, 22 * sa + 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  if (tip) drawNib(ctx, tip.x, tip.y, isLight);
+  ctx.restore();
+
+  // Crisp progress rail & label during Launch phase (drawn on master canvas so it exports cleanly in video!)
+  if (showHud) {
+    const rw = 420, rh = 5, rx = (W - rw) * 0.5, ry = H - 156;
+    ctx.fillStyle = isLight ? 'rgba(9,9,11,0.12)' : 'rgba(255,255,255,0.10)';
+    ctx.fillRect(rx, ry, rw, rh);
+    const rg = ctx.createLinearGradient(rx, 0, rx + rw, 0);
+    rg.addColorStop(0, 'rgba(225,29,72,0.4)');
+    rg.addColorStop(0.7, isLight ? '#c8102e' : '#e11d48');
+    rg.addColorStop(1, isLight ? '#09090b' : '#ffffff');
+    ctx.fillStyle = rg;
+    ctx.fillRect(rx, ry, rw * hudP, rh);
+
+    ctx.font = '600 26px "Inter", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = isLight ? 'rgba(9,9,11,0.48)' : 'rgba(250,250,250,0.45)';
+    ctx.fillText('NEXO WEB  ·  ILYA-PS LABS', W * 0.5, ry + 56);
+  }
+}
+
+function tick(ts) {
+  if (lastTs === null) lastTs = ts;
+  const dt = Math.min(50, Math.max(0, ts - lastTs));
+  lastTs = ts;
+  if (playing && !recording) {
+    elapsed = (elapsed + dt * speed) % cycleDuration();
+  }
+  if (!recording) renderFrame(elapsed);
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+
+function setMode(m) {
+  mode = m; elapsed = 0;
+  ['combined','launch','shimmer'].forEach(k => document.getElementById('m-' + k).classList.toggle('active', k === m));
+}
+function setTheme(t) {
+  theme = t;
+  ['dark','light','transparent'].forEach(k => document.getElementById('t-' + k).classList.toggle('active', k === t));
+  const uiTh = t === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-ui-theme', uiTh);
+  document.getElementById('ui-dark').classList.toggle('active', uiTh === 'dark');
+  document.getElementById('ui-light').classList.toggle('active', uiTh === 'light');
+}
+function setSpeed(v) {
+  speed = v;
+  const map = {0.75:'075', 1:'1', 1.35:'135', 1.75:'175'};
+  Object.values(map).forEach(id => document.getElementById('s-' + id).classList.remove('active'));
+  document.getElementById('s-' + map[v]).classList.add('active');
+}
+function togglePlay() {
+  playing = !playing;
+  document.getElementById('btnPlay').textContent = playing ? '⏸ إيقاف مؤقت' : '▶ تشغيل';
+}
+function replay() {
+  elapsed = 0; playing = true;
+  document.getElementById('btnPlay').textContent = '⏸ إيقاف مؤقت';
+}
+
+function setStatus(msg) { document.getElementById('statusText').textContent = msg; }
+
+function pickVideoMime() {
+  const candidates = [
+    { mime: 'video/mp4;codecs=avc1.640033', ext: 'mp4', label: 'MP4 (H.264 High)' },
+    { mime: 'video/mp4;codecs=avc1.4d002a', ext: 'mp4', label: 'MP4 (H.264 Main)' },
+    { mime: 'video/mp4;codecs=avc1.42E01E', ext: 'mp4', label: 'MP4 (H.264)' },
+    { mime: 'video/mp4', ext: 'mp4', label: 'MP4' },
+    { mime: 'video/webm;codecs=vp9', ext: 'webm', label: 'WebM (VP9 HD)' },
+    { mime: 'video/webm;codecs=vp8', ext: 'webm', label: 'WebM (VP8)' },
+    { mime: 'video/webm', ext: 'webm', label: 'WebM' },
+  ];
+  if (typeof MediaRecorder === 'undefined') return null;
+  for (const c of candidates) {
+    if (MediaRecorder.isTypeSupported(c.mime)) return c;
+  }
+  return null;
+}
+
+const detectedCodec = pickVideoMime();
+document.getElementById('codecInfo').textContent = detectedCodec ? detectedCodec.label : 'No MediaRecorder';
+
+function triggerDownload(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+function downloadPNG(forceTransparent) {
+  const prevMs = elapsed;
+  // For launch mode capture full crisp logo frame at 100% completion
+  const snapMs = mode === 'launch' ? LAUNCH_MS : (mode === 'combined' ? LAUNCH_MS + SHIMMER_MS * 0.45 : SHIMMER_MS * 0.45);
+  renderFrame(snapMs, forceTransparent ? 'transparent' : (theme === 'transparent' ? 'dark' : theme), true);
+  canvas.toBlob((blob) => {
+    renderFrame(prevMs);
+    if (!blob) { setStatus('تعذر إنشاء الصورة.'); return; }
+    const suffix = forceTransparent ? 'transparent' : (theme === 'transparent' ? 'dark' : theme);
+    triggerDownload(blob, `NEXO-logo-${mode}-${suffix}-2560x1440.png`);
+    setStatus(`تم تحميل صورة PNG بدقة 2560×1440 (2K) (${(blob.size / 1024).toFixed(0)} KB).`);
+  }, 'image/png', 1.0);
+}
+
+function recordVideo() {
+  if (recording) return;
+  const spec = pickVideoMime();
+  if (!spec || !canvas.captureStream) {
+    setStatus('متصفحك لا يدعم تصدير الفيديو المباشر، جرّب Chrome أو Safari الحديث.');
+    return;
+  }
+
+  recording = true;
+  const pill = document.getElementById('recPill');
+  const recText = document.getElementById('recText');
+  const btn = document.getElementById('btnVideo');
+  btn.disabled = true;
+  pill.classList.add('show');
+
+  // Ensure crisp opaque background for video codecs (transparent MP4 is unsupported on players)
+  const videoTheme = theme === 'transparent' ? 'dark' : theme;
+  const dur = cycleDuration() / speed;
+  const stream = canvas.captureStream(60);
+  const recorder = new MediaRecorder(stream, {
+    mimeType: spec.mime,
+    videoBitsPerSecond: 25_000_000 // 10 Mbps crisp 2560x1440 HD
+  });
+  const chunks = [];
+  recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    recording = false;
+    btn.disabled = false;
+    pill.classList.remove('show');
+    const blob = new Blob(chunks, { type: spec.mime });
+    triggerDownload(blob, `NEXO-logo-${mode}-${videoTheme}-2560x1440.${spec.ext}`);
+    setStatus(`تم تصدير الفيديو بدقة 2560×1440 (2K) · 60fps (${spec.label} · ${(blob.size / (1024 * 1024)).toFixed(2)} MB).`);
+  };
+
+  recorder.start();
+  const start = performance.now();
+  function recLoop(now) {
+    const tReal = now - start;
+    const ms = Math.min(cycleDuration(), tReal * speed);
+    renderFrame(ms, videoTheme);
+    const pct = Math.min(100, Math.round((tReal / dur) * 100));
+    recText.textContent = `جاري التصدير 2560×1440 (2K) · ${pct}%`;
+    if (tReal < dur + 80) {
+      requestAnimationFrame(recLoop);
+    } else {
+      recorder.stop();
+    }
+  }
+  requestAnimationFrame(recLoop);
+}
+</script>
+</body>
+</html>

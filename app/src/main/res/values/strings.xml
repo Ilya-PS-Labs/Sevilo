@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="hint">Search or enter address</string>
+    <string name="source">Page source</string>
+    <string name="save">Save source to file</string>
+    <string name="dev">Developer tools</string>
+    <string name="search">Search engine</string>
+    <string name="clear">Clear cookies and cache</string>
+    <string name="about">About Ilya-PS Labs</string>
+    <string name="done">Done</string>
+    <string name="fail">Action failed</string>
+    <string name="lite">Available in Lite engine only</string>
+    <string name="menu">Menu</string>
+    <string name="back">Back</string>
+    <string name="fwd">Forward</string>
+    <string name="reload">Reload</string>
+    <string name="nx_saved">Saved offline copy</string>
+    <string name="nx_failed">Could not save page</string>
+    <string name="nx_saved_downloads">Saved screenshot to Pictures/NexoWeb</string>
+    <string name="nx_tts_unavailable">Text-to-speech language unavailable on this device</string>
+    <string-array name="nx_user_agents">
+        <item>Default</item>
+        <item>Android Mobile</item>
+        <item>Chrome Mobile</item>
+        <item>Windows Desktop</item>
+        <item>Edge Desktop</item>
+        <item>macOS Desktop</item>
+        <item>iOS Mobile</item>
+        <item>iPad OS</item>
+        <item>Linux Desktop</item>
+    </string-array>
+</resources>
